@@ -283,7 +283,7 @@ test('protects owner data and persists authenticated order and complaint actions
   const ownerPage = await request('GET', '/owner');
   assert.equal(ownerPage.statusCode, 200);
   const ownerHtml = ownerPage.body.toString();
-  assert.match(ownerHtml, /Dark Kitchen · Dueño/);
+  assert.match(ownerHtml, /Emprededor\(a\)/);
   assert.match(ownerHtml, /class="side"/);
   assert.match(ownerHtml, /aria-label="Navegación del panel"/);
   assert.match(ownerHtml, /id="assistantToggle"/);
