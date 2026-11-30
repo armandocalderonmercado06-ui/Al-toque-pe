@@ -359,10 +359,15 @@ test('uses the supplied brand image for the owner panel', async () => {
     readFile(join(process.cwd(), 'owner-brand.png'))
   ]);
   const publicAssets = serverSource.match(/const PUBLIC_ASSETS = new Set\(\[([\s\S]*?)\n\]\);/)?.[1] || '';
+  const logoMarkStyle = ownerHtml.match(/\.logo-mark\{([^}]*)\}/)?.[1] || '';
+  const logoImageStyle = ownerHtml.match(/\.logo-mark img\{([^}]*)\}/)?.[1] || '';
 
   assert.equal((ownerHtml.match(/src="\/owner-brand\.png"/g) || []).length, 2);
   assert.ok(publicAssets.includes("'owner-brand.png'"));
   assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.doesNotMatch(logoMarkStyle, /overflow:\s*hidden/);
+  assert.match(logoImageStyle, /object-fit:\s*contain/);
+  assert.match(logoImageStyle, /object-position:\s*center/);
 });
 
 test('answers owner AI questions using authenticated, privacy-minimized dashboard data', async (t) => {
