@@ -101,6 +101,7 @@ test('includes BCP, Yape and Plin payment videos, audio and checkout support', a
     assert.ok(publicAssets.includes(`'${name}'`), `${name} must be served as a public asset`);
     assert.ok(media[index].length > 0, `${name} must not be empty`);
   }
+  assert.equal(html.includes("id: 'bcp', name: 'BCP', icon: 'landmark'"), false);
   assert.ok(validPaymentMethods.includes("'bcp'"), 'the order API must accept BCP payments');
   assert.match(html, /Continuar al seguimiento/);
   assert.match(html, /bcp-horizontal\.mp4/);
