@@ -282,7 +282,10 @@ test('protects owner data and persists authenticated order and complaint actions
   });
   const ownerPage = await request('GET', '/owner');
   assert.equal(ownerPage.statusCode, 200);
-  assert.match(ownerPage.body.toString(), /Panel del propietario/);
+  const ownerHtml = ownerPage.body.toString();
+  assert.match(ownerHtml, /Dark Kitchen · Dueño/);
+  assert.match(ownerHtml, /class="side"/);
+  assert.match(ownerHtml, /aria-label="Navegación del panel"/);
 
   const unauthorized = await request('GET', '/api/owner/dashboard');
   assert.equal(unauthorized.statusCode, 401);

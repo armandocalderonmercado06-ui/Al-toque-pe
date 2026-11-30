@@ -4,126 +4,199 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Panel del propietario · Al Toque</title>
+  <title>Al Toque · Panel del dueño</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b1718;background:#fffaf1;font-synthesis:none}
+    :root{
+      --brand:#a50f2d;--brand-d:#8f0e2a;--dark:#2b1718;--dark2:#211716;
+      --cream:#fff3d1;--paper:#fffaf1;--card:#fffdf8;--gold:#f5bd00;--gold2:#ffc61a;
+      --tan:#c5a45c;--brown:#633b24;--line:#e8ddc6;--muted:#8a7468;
+      --ok:#2f7d4f;--warn:#c98a00;--bad:#a90000;--ink:#2b1718;
+      --title:'Space Grotesk',system-ui,sans-serif;--body:'Outfit',system-ui,sans-serif
+    }
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh}
+    html,body{height:100%;margin:0}
+    body{font-family:var(--body);background:var(--paper);color:var(--ink);font-size:14px;line-height:1.45}
     button,input,select,textarea{font:inherit}
-    button{cursor:pointer}
-    header{display:flex;align-items:center;gap:12px;padding:14px max(18px,calc((100vw - 1180px)/2));background:#2b1718;color:white}
-    header h1{font-size:19px;margin:0}
-    header p{margin:2px 0 0;color:#e4c98c;font-size:12px}
-    header .spacer{flex:1}
-    main{max-width:1180px;margin:0 auto;padding:24px 18px 56px}
-    .panel{background:#fffdf8;border:1px solid #e8ddc6;border-radius:16px;padding:20px;box-shadow:0 4px 18px #2b17180c}
-    .login{max-width:420px;margin:9vh auto}
-    h2{margin:0 0 8px;font-size:22px}
-    .muted{color:#76665d}
-    .notice{background:#fff2c9;border:1px solid #e8d49a;border-radius:10px;padding:12px;margin:14px 0;font-size:13px}
-    .error{color:#a90000;margin:10px 0;font-size:13px}
-    label{display:block;font-weight:600;font-size:13px;margin:14px 0 5px}
-    input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d9cdb8;border-radius:9px;background:#fff;color:#2b1718}
-    textarea{min-height:90px;resize:vertical}
-    .btn{border:0;border-radius:9px;padding:10px 14px;background:#a50f2d;color:white;font-weight:650}
-    .btn:hover{background:#8f0e2a}
-    .btn.secondary{background:#fff;color:#2b1718;border:1px solid #d9cdb8}
-    .btn.danger{background:#a90000}
-    .btn.small{padding:7px 10px;font-size:12px}
-    .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
-    .toolbar input{flex:1;min-width:190px}
-    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
-    .stat{background:#fffdf8;border:1px solid #e8ddc6;border-radius:14px;padding:16px}
-    .stat span{display:block;color:#76665d;font-size:12px}
-    .stat strong{display:block;font-size:23px;margin-top:3px}
-    .tabs{display:flex;gap:8px;margin:20px 0 14px}
-    .tabs button{border:1px solid #e8ddc6;background:white;border-radius:99px;padding:8px 14px}
-    .tabs button[aria-selected="true"]{background:#2b1718;color:white}
-    .cards{display:grid;gap:12px}
-    .record{background:#fffdf8;border:1px solid #e8ddc6;border-radius:14px;padding:16px}
-    .record-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-    .record h3{margin:0;font-size:16px}
-    .record p{margin:7px 0}
-    .tag{display:inline-block;background:#f3ead7;border-radius:99px;padding:4px 9px;font-size:12px;font-weight:650;white-space:nowrap}
-    .tag.good{background:#e1f2e7;color:#24643e}.tag.warn{background:#fff0c2;color:#805700}.tag.bad{background:#fbe1e1;color:#900}
-    .items{margin:8px 0;padding-left:20px}
-    details{margin-top:10px}
-    summary{cursor:pointer;color:#8f0e2a;font-weight:600}
-    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
-    .actions label{display:flex;align-items:center;gap:7px;margin:0;font-weight:400}
-    .actions input[type=checkbox]{width:auto}
-    .empty{text-align:center;padding:35px 12px;color:#76665d}
+    button{cursor:pointer;color:inherit}
     .hidden{display:none!important}
-    @media(max-width:720px){header{padding:12px 16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 12px 38px}.panel{padding:16px}.record-head{display:block}.record-head .tag{margin-top:8px}}
-    @media(max-width:380px){.stats{grid-template-columns:1fr 1fr}.stat{padding:12px}.stat strong{font-size:19px}}
+    .app{display:grid;grid-template-columns:232px minmax(0,1fr);height:100vh;min-width:0}
+    .side{background:var(--dark);color:#fff;display:flex;flex-direction:column;padding:18px 14px;gap:4px;overflow:auto}
+    .logo{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+    .logo-mark{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:0 0 0 2px var(--gold2) inset}
+    .logo-mark img{width:100%;height:100%;object-fit:contain}
+    .logo b{font-family:var(--title);font-size:17px;display:block;line-height:1.1}
+    .logo span{font-size:11px;color:var(--tan);letter-spacing:.06em;text-transform:uppercase}
+    .nav{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;background:none;border-radius:12px;color:#e9d9c5;text-align:left;font-weight:500;transition:.15s}
+    .nav:hover{background:#3d2325}
+    .nav.active{background:var(--brand);color:#fff}
+    .nav .ico{width:20px;text-align:center;flex:none}
+    .nav .label{min-width:0}
+    .badge{margin-left:auto;background:var(--gold2);color:var(--dark);font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;min-width:22px;text-align:center}
+    .nav.active .badge{background:#fff;color:var(--brand)}
+    .spacer{flex:1}
+    .sidefoot{background:#3a2123;border-radius:14px;padding:12px;font-size:12px;color:#e9d9c5}
+    .sidefoot b{color:var(--gold2)}
+    .main{display:flex;flex-direction:column;min-width:0;height:100vh}
+    .top{display:flex;align-items:center;gap:12px;padding:14px 26px;border-bottom:1px solid var(--line);background:var(--card);min-height:77px}
+    .top h1{font-family:var(--title);font-size:22px;letter-spacing:-.01em;margin:0}
+    .top .sub{color:var(--muted);font-size:12.5px}
+    .grow{flex:1}
+    .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:500;white-space:nowrap}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px #2f7d4f22}
+    .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
+    .seg button{border:0;background:none;padding:6px 12px;border-radius:9px;font-weight:600;font-size:12.5px;color:var(--muted)}
+    .seg button.active{background:var(--dark);color:#fff}
+    .btn{border:0;border-radius:12px;padding:9px 14px;font-weight:600;background:var(--brand);color:#fff;transition:.15s}
+    .btn:hover{background:var(--brand-d)}
+    .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+    .btn.ghost:hover{background:var(--cream)}
+    .btn.danger{background:var(--bad)}
+    .btn.sm{padding:5px 10px;font-size:12px;border-radius:9px}
+    .content{flex:1;overflow:auto;padding:22px 26px 56px}
+    .notice{background:var(--cream);border:1px solid #f1deaa;border-radius:12px;padding:10px 14px;font-size:12.5px;margin-bottom:16px;color:#6b4a14}
+    .error{color:var(--bad);font-size:13px;margin:0 0 12px}
+    .grid{display:grid;gap:16px}
+    .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g21{grid-template-columns:2fr 1fr}
+    .mb{margin-bottom:16px}
+    .card,.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px #2b17180a}
+    .card h3{font-family:var(--title);font-size:15px;font-weight:600;margin:0}
+    .hint{font-size:12px;color:var(--muted);margin-top:2px}
+    .chead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .kpi{position:relative;overflow:hidden}
+    .kpi .k-label{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.02em}
+    .kpi .value{font-family:var(--title);font-size:28px;font-weight:700;margin-top:4px;letter-spacing:-.02em}
+    .kpi .detail{font-size:12px;margin-top:2px;color:var(--muted)}
+    .kpi.hl{background:var(--brand);color:#fff;border-color:var(--brand)}
+    .kpi.hl .k-label,.kpi.hl .detail{color:#ffd9df}
+    .kpi.dk{background:var(--dark);color:#fff;border-color:var(--dark)}
+    .kpi.dk .k-label,.kpi.dk .detail{color:var(--tan)}
+    .kpi .icon{position:absolute;right:14px;top:12px;font-size:22px}
+    .hbar{display:grid;grid-template-columns:minmax(100px,190px) minmax(80px,1fr) 64px;align-items:center;gap:10px;margin:9px 0;font-size:13px}
+    .hbar .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .track{background:#f3ead7;border-radius:8px;height:14px;overflow:hidden}
+    .fill{height:100%;border-radius:8px;background:var(--brand)}
+    .hbar .number{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+    .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .toolbar input{flex:1;min-width:190px}
+    input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink)}
+    input:focus,select:focus,textarea:focus{outline:2px solid var(--gold2);border-color:var(--gold2)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:600}
+    td{padding:10px;border-bottom:1px solid #f1e8d4;vertical-align:middle}
+    tr:last-child td{border-bottom:0}
+    .num{text-align:right;font-variant-numeric:tabular-nums}
+    .pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:600;background:#f3ead7;color:var(--brown);white-space:nowrap}
+    .pill.ok{background:#e1f2e7;color:var(--ok)}
+    .pill.bad{background:#fbe1e1;color:var(--bad)}
+    .pill.warn{background:#fff0c2;color:#8a5a00}
+    .cards{display:grid;gap:12px}
+    .record{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:0 1px 2px #2b17180a}
+    .record.new{border-color:var(--brand);box-shadow:0 0 0 3px #a50f2d22}
+    .record-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .record h3{margin:0;font:600 14px var(--title)}
+    .record p{margin:7px 0}
+    .muted{color:var(--muted)}
+    .items{margin:8px 0;padding-left:20px}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+    .empty{color:var(--muted);text-align:center;padding:26px 8px;font-size:13px}
+    details{margin-top:12px}
+    summary{cursor:pointer;color:var(--brand);font-weight:600}
+    label{display:block;margin:10px 0 5px;font-size:12.5px;font-weight:600}
+    textarea{display:block;width:100%;min-height:88px;resize:vertical}
+    .check{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500}
+    .check input{width:auto}
+    .stars{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+    .trend{display:flex;align-items:flex-end;gap:8px;height:180px;padding:14px 6px 2px;border-bottom:1px solid var(--line)}
+    .trend-day{flex:1;min-width:0;display:flex;height:100%;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;font-size:10px;color:var(--muted)}
+    .trend-bar{width:min(28px,70%);min-height:2px;background:var(--brand);border-radius:6px 6px 2px 2px}
+    .login-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--paper)}
+    .login-card{width:min(430px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 8px 30px #2b171814}
+    .login-card h1{font:700 22px var(--title);margin:0 0 5px}
+    .login-card p{color:var(--muted);margin:0 0 16px}
+    .login-brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+    .login-card input{width:100%}
+    .login-card .btn{margin-top:12px}
+    @media(max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g21{grid-template-columns:1fr 1fr}.content{padding:20px}}
+    @media(max-width:850px){.app{grid-template-columns:76px minmax(0,1fr)}.side{padding:14px 9px}.logo{justify-content:center;padding:3px 0 15px}.logo-copy,.nav .label{display:none}.nav{justify-content:center;padding:11px 6px}.nav .ico{font-size:18px}.badge{position:absolute;margin:0 0 28px 30px;padding:0 5px;min-width:17px}.sidefoot{text-align:center;padding:10px 4px;font-size:10px}.sidefoot .foot-name{display:none}}
+    @media(max-width:620px){.app{height:auto;min-height:100vh;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.side{position:sticky;top:0;z-index:5;flex-direction:row;align-items:center;padding:8px 10px;overflow:visible}.logo{padding:0 5px}.logo-mark{width:34px;height:34px}.logo-copy{display:block}.logo b{font-size:14px}.logo span{font-size:9px}.side nav{display:flex;flex:1;overflow-x:auto;gap:2px}.nav{width:auto;min-width:42px;padding:9px}.nav .label{display:none}.badge{position:static;margin-left:-9px;margin-top:-22px}.side .spacer,.sidefoot{display:none}.main{height:auto;min-height:calc(100vh - 54px)}.top{padding:12px 14px;gap:8px;flex-wrap:wrap}.top h1{font-size:19px}.top .grow{display:none}.range-seg{order:3;width:100%;justify-content:center}.top-actions{margin-left:auto;display:flex;gap:6px}.content{padding:15px 12px 34px}.g4,.g3,.g2,.g21{grid-template-columns:1fr}.kpi .value{font-size:24px}.toolbar{align-items:stretch}.toolbar input{min-width:100%}.record-head{display:block}.record-head .pill{margin-top:7px}.hbar{grid-template-columns:minmax(90px,130px) minmax(45px,1fr) 54px;gap:7px}.top .chip{padding:6px 9px}.top-actions .btn{padding:7px 9px}.trend{gap:4px}}
   </style>
 </head>
 <body>
-  <header>
-    <div><h1>Al Toque · Panel del propietario</h1><p>Datos privados del sitio</p></div>
-    <div class="spacer"></div>
-    <button id="refresh" class="btn secondary small hidden" type="button">Actualizar</button>
-    <button id="logout" class="btn secondary small hidden" type="button">Cerrar sesión</button>
-  </header>
-  <main>
-    <section id="login" class="panel login">
+  <section id="login" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="logo-mark"><img src="/al-toque-pe-logo.png" alt=""></div>
+        <div><h1>Al Toque</h1><span class="muted">Dark Kitchen · Dueño</span></div>
+      </div>
       <h2>Acceso del propietario</h2>
-      <p class="muted">Ingresa la contraseña privada configurada en Render.</p>
+      <p>Ingresa la contraseña privada configurada en Render.</p>
       <form id="loginForm">
         <label for="password">Contraseña</label>
         <input id="password" type="password" autocomplete="current-password" required maxlength="256">
         <p id="loginError" class="error" role="alert"></p>
         <button class="btn" type="submit">Ingresar</button>
       </form>
-    </section>
-    <section id="dashboard" class="hidden">
-      <div id="loadError" class="error" role="alert"></div>
-      <div class="stats">
-        <div class="stat"><span>Pedidos de hoy</span><strong id="todayCount">0</strong></div>
-        <div class="stat"><span>Pedidos activos</span><strong id="activeCount">0</strong></div>
-        <div class="stat"><span>Ventas entregadas hoy</span><strong id="todaySales">S/ 0.00</strong></div>
-        <div class="stat"><span>Reclamos sin responder</span><strong id="openComplaints">0</strong></div>
+    </div>
+  </section>
+  <div id="dashboard" class="app hidden">
+    <aside class="side">
+      <div class="logo">
+        <div class="logo-mark"><img src="/al-toque-pe-logo.png" alt=""></div>
+        <div class="logo-copy"><b>Al Toque</b><span>Dark Kitchen · Dueño</span></div>
       </div>
-      <div class="notice">Las cifras se calculan con pedidos y reclamos guardados por el sitio. No incluye visitas, inventario ni costos que la web no registra. Cancelar un pedido no procesa reembolsos automáticamente.</div>
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected="true" data-tab="orders">Pedidos</button>
-        <button type="button" role="tab" aria-selected="false" data-tab="complaints">Libro de reclamaciones</button>
-      </div>
-      <section id="ordersSection">
-        <div class="toolbar">
-          <input id="orderSearch" type="search" placeholder="Buscar por número o cliente" aria-label="Buscar pedidos">
-          <select id="orderFilter" aria-label="Filtrar pedidos">
-            <option value="all">Todos los pedidos</option>
-            <option value="active">Activos</option>
-            <option value="delivered">Entregados</option>
-            <option value="cancelled">Cancelados / rechazados</option>
-          </select>
+      <nav id="nav" aria-label="Navegación del panel"></nav>
+      <div class="spacer"></div>
+      <div class="sidefoot"><span class="foot-name">Cafetería Central · UPCH<br></span><b id="clock">--:--</b> · <span id="today">--</span></div>
+    </aside>
+    <section class="main">
+      <header class="top">
+        <div><h1 id="viewTitle">Resumen</h1><div class="sub" id="viewSubtitle">Datos reales del sitio</div></div>
+        <div class="grow"></div>
+        <div id="rangeSeg" class="seg range-seg" aria-label="Periodo de consulta"></div>
+        <div class="top-actions">
+          <span class="chip"><span class="dot"></span><span>En vivo</span></span>
+          <button id="refresh" class="btn ghost sm" type="button" title="Actualizar datos">↻</button>
+          <button id="logout" class="btn ghost sm" type="button">Salir</button>
         </div>
-        <div id="orders" class="cards"></div>
-      </section>
-      <section id="complaintsSection" class="hidden">
-        <p class="muted">Los datos identificatorios solo se muestran en este panel autenticado. Al marcar un caso como respondido, confirma que ya enviaste la respuesta al consumidor por correo.</p>
-        <div id="complaints" class="cards"></div>
-      </section>
+      </header>
+      <main class="content">
+        <p id="loadError" class="error" role="alert"></p>
+        <div id="view"></div>
+      </main>
     </section>
-  </main>
+  </div>
   <script>
     'use strict';
-    const state={orders:[],complaints:[],tab:'orders'};
+    const state={orders:[],complaints:[],view:'resumen',range:30,orderSearch:'',orderFilter:'all'};
     const $=(selector)=>document.querySelector(selector);
     const escapeHtml=(value)=>String(value??'').replace(/[&<>"']/g,(character)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
-    const money=(value)=>new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN'}).format(Number(value)||0);
+    const money=(value)=>new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0);
+    const number=(value)=>new Intl.NumberFormat('es-PE').format(Number(value)||0);
     const dateTime=(value)=>{const date=new Date(value);return Number.isNaN(date.getTime())?'Fecha no disponible':date.toLocaleString('es-PE')};
+    const dayLabel=(value)=>new Date(value).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'});
     const complaintStatus=(status)=>status||'pendiente';
     const statusLabels={available:'Esperando repartidor',accepted:'Aceptado por repartidor',picked_up:'En reparto',delivered:'Entregado',cancelled:'Cancelado',rejected:'Rechazado'};
+    const views={
+      resumen:{title:'Resumen',subtitle:()=>`Panorama general · últimos ${state.range} días`,icon:'📊'},
+      pedidos:{title:'Pedidos en vivo',subtitle:()=>'Pedidos guardados por el sitio',icon:'🔔'},
+      repartidores:{title:'Repartidores',subtitle:()=>'Actividad observada en los pedidos reales',icon:'🛵'},
+      calificaciones:{title:'Calificaciones',subtitle:()=>'Reseñas asociadas a pedidos entregados',icon:'⭐'},
+      reclamos:{title:'Reclamaciones',subtitle:()=>'Libro de Reclamaciones',icon:'📕'},
+      uso:{title:'Uso de la app',subtitle:()=>'Disponibilidad de métricas de navegación',icon:'📱'},
+      predicciones:{title:'Predicciones',subtitle:()=>'Estimación basada solo en pedidos históricos',icon:'🔮'}
+    };
     function showLogin(message=''){
       $('#login').classList.remove('hidden');$('#dashboard').classList.add('hidden');
-      $('#refresh').classList.add('hidden');$('#logout').classList.add('hidden');
       $('#loginError').textContent=message;
     }
     function showDashboard(){
       $('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');
-      $('#refresh').classList.remove('hidden');$('#logout').classList.remove('hidden');
     }
     async function request(url,options={}){
       const response=await fetch(url,{cache:'no-store',credentials:'same-origin',...options});
@@ -137,36 +210,134 @@
       if(!response.ok)throw new Error(payload.error||`Error del servidor (${response.status}).`);
       return payload;
     }
+    function ordersInRange(){
+      const cutoff=Date.now()-state.range*86_400_000;
+      return state.orders.filter((order)=>Number(order.createdAt)>=cutoff);
+    }
+    function kpi(label,value,detail,style='',icon=''){
+      return `<article class="kpi ${style}"><span class="icon">${icon}</span><div class="k-label">${escapeHtml(label)}</div><div class="value">${escapeHtml(value)}</div><div class="detail">${escapeHtml(detail)}</div></article>`;
+    }
+    function hbars(rows,color='var(--brand)'){
+      if(!rows.length)return '<div class="empty">Todavía no hay datos para este periodo.</div>';
+      const max=Math.max(1,...rows.map((row)=>Number(row[1])||0));
+      return rows.map(([name,value])=>`<div class="hbar"><span class="name" title="${escapeHtml(name)}">${escapeHtml(name)}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,(Number(value)||0)/max*100))}%;background:${color}"></div></div><span class="number">${escapeHtml(value)}</span></div>`).join('');
+    }
+    function panel(title,subtitle,content){
+      return `<article class="card"><div class="chead"><div><h3>${escapeHtml(title)}</h3><div class="hint">${escapeHtml(subtitle)}</div></div></div>${content}</article>`;
+    }
+    function renderNav(){
+      const active=state.orders.filter((order)=>['available','accepted','picked_up'].includes(order.status)).length;
+      const pending=state.complaints.filter((complaint)=>complaintStatus(complaint.status)!=='respondido').length;
+      $('#nav').innerHTML=Object.entries(views).map(([key,view])=>`<button class="nav ${state.view===key?'active':''}" type="button" data-view="${key}" aria-current="${state.view===key?'page':'false'}"><span class="ico">${view.icon}</span><span class="label">${escapeHtml(view.title)}</span>${key==='pedidos'&&active?`<span class="badge">${number(active)}</span>`:''}${key==='reclamos'&&pending?`<span class="badge">${number(pending)}</span>`:''}</button>`).join('');
+    }
+    function renderSummary(){
+      const orders=ordersInRange();
+      const delivered=orders.filter((order)=>order.status==='delivered');
+      const active=orders.filter((order)=>['available','accepted','picked_up'].includes(order.status));
+      const cancelled=orders.filter((order)=>['cancelled','rejected'].includes(order.status));
+      const total=delivered.reduce((sum,order)=>sum+(Number(order.total)||0),0);
+      const reviews=delivered.map((order)=>order.review).filter((review)=>Number.isInteger(review?.rating));
+      const average=reviews.length?reviews.reduce((sum,review)=>sum+review.rating,0)/reviews.length:0;
+      const claims=state.complaints.filter((complaint)=>Date.parse(complaint.submittedAt)>=Date.now()-state.range*86_400_000);
+      const dates=Array.from({length:Math.min(state.range,14)},(_,index)=>{
+        const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-(Math.min(state.range,14)-index-1));
+        return {date,count:orders.filter((order)=>{const created=new Date(order.createdAt);return created.toDateString()===date.toDateString()}).length};
+      });
+      const max=Math.max(1,...dates.map((day)=>day.count));
+      const trend=dates.map((day)=>`<div class="trend-day" title="${escapeHtml(dayLabel(day.date))}: ${number(day.count)} pedidos"><b>${number(day.count)}</b><div class="trend-bar" style="height:${Math.max(2,day.count/max*78)}%"></div><span>${escapeHtml(day.date.toLocaleDateString('es-PE',{day:'numeric',month:'short'}))}</span></div>`).join('');
+      const products=new Map();
+      for(const order of delivered)for(const item of order.items||[]){
+        const product=products.get(item.name)||{units:0,revenue:0};
+        product.units+=Number(item.quantity)||0;product.revenue+=(Number(item.price)||0)*(Number(item.quantity)||0);
+        products.set(item.name,product);
+      }
+      const productRows=[...products.entries()].sort((first,second)=>second[1].units-first[1].units).slice(0,6).map(([name,value])=>[name,value.units]);
+      return `<div class="notice">Datos reales del sitio: las ventas cuentan únicamente pedidos entregados. No se estiman costos ni se generan pedidos de demostración.</div>
+        <div class="grid g4 mb">
+          ${kpi('Pedidos recibidos',number(orders.length),`Últimos ${state.range} días`,'hl','🧾')}
+          ${kpi('Ingresos (entregados)',money(total),`${number(delivered.length)} pedidos entregados`,'dk','💰')}
+          ${kpi('Ticket promedio',money(delivered.length?total/delivered.length:0),'Solo pedidos entregados','','🧮')}
+          ${kpi('Pedidos activos',number(active.length),`${number(cancelled.length)} cancelados o rechazados`,'','🔔')}
+        </div>
+        <div class="grid g4 mb">
+          ${kpi('Entregados',number(delivered.length),'En el periodo seleccionado','','✅')}
+          ${kpi('Calificación promedio',reviews.length?`${average.toFixed(1)} ★`:'—',`${number(reviews.length)} reseñas reales`,'','⭐')}
+          ${kpi('Reclamos y quejas',number(claims.length),`${number(claims.filter((item)=>item.kind==='reclamo').length)} reclamos · ${number(claims.filter((item)=>item.kind==='queja').length)} quejas`,'','📕')}
+          ${kpi('Sin responder',number(claims.filter((item)=>complaintStatus(item.status)!=='respondido').length),'Registros del periodo','dk','⏳')}
+        </div>
+        <div class="grid g21 mb">
+          ${panel('Pedidos por día','Conteo real · últimos días',`<div class="trend">${trend}</div>`)}
+          ${panel('Productos más vendidos','Unidades en pedidos entregados',hbars(productRows))}
+        </div>
+        <div class="grid g2 mb">
+          ${panel('Pedidos activos ahora','Estados recibidos del servidor',hbars([
+            ['Esperando repartidor',state.orders.filter((order)=>order.status==='available').length],
+            ['Aceptados por repartidor',state.orders.filter((order)=>order.status==='accepted').length],
+            ['En reparto',state.orders.filter((order)=>order.status==='picked_up').length]
+          ],'var(--gold)'))}
+          ${panel('Acceso rápido','Gestiona los registros reales del sitio',`<div class="actions"><button class="btn" data-view="pedidos">Ver pedidos en vivo →</button><button class="btn ghost" data-view="reclamos">Abrir reclamaciones</button></div><p class="hint" style="margin-top:12px">Las cancelaciones no realizan reembolsos automáticamente.</p>`)}
+        </div>`;
+    }
     function renderOrders(){
-      const query=$('#orderSearch').value.trim().toLocaleLowerCase('es-PE');
-      const filter=$('#orderFilter').value;
+      const query=state.orderSearch.trim().toLocaleLowerCase('es-PE');
+      const filter=state.orderFilter;
       const orders=state.orders.filter((order)=>{
         const status=order.status||'available';
-        const matchesFilter=filter==='all'||(filter==='active'&&['available','accepted','picked_up'].includes(status))
+        const matches=filter==='all'||(filter==='active'&&['available','accepted','picked_up'].includes(status))
           ||(filter==='delivered'&&status==='delivered')||(filter==='cancelled'&&['cancelled','rejected'].includes(status));
-        return matchesFilter&&`${order.id} ${order.customer||''}`.toLocaleLowerCase('es-PE').includes(query);
-      });
-      $('#orders').innerHTML=orders.length?orders.map((order)=>{
-        const status=order.status||'available';
-        const canCancel=['available','accepted'].includes(status);
+        return matches&&`${order.id} ${order.customer||''}`.toLocaleLowerCase('es-PE').includes(query);
+      }).slice(0,150);
+      const cards=orders.length?orders.map((order)=>{
+        const status=order.status||'available',canCancel=['available','accepted'].includes(status);
         const items=Array.isArray(order.items)?order.items:[];
         return `<article class="record">
-          <div class="record-head"><div><h3>${escapeHtml(order.id)}</h3><p class="muted">${escapeHtml(dateTime(order.createdAt))} · ${escapeHtml(order.customer||'Cliente')}</p></div><span class="tag ${status==='delivered'?'good':canCancel?'warn':''}">${escapeHtml(statusLabels[status]||status)}</span></div>
+          <div class="record-head"><div><h3>${escapeHtml(order.id)}</h3><p class="muted">${escapeHtml(dateTime(order.createdAt))} · ${escapeHtml(order.customer||'Cliente')}</p></div><span class="pill ${status==='delivered'?'ok':canCancel?'warn':''}">${escapeHtml(statusLabels[status]||status)}</span></div>
           <ul class="items">${items.map((item)=>`<li>${escapeHtml(item.quantity)} × ${escapeHtml(item.name)} · ${money(item.price)}</li>`).join('')}</ul>
           <p><b>Total:</b> ${money(order.total)} · <b>Pago:</b> ${escapeHtml(order.paymentMethod||'No indicado')} · <b>Recojo:</b> ${escapeHtml(order.pickupPoint||'No indicado')}</p>
           <p class="muted">Repartidor: ${escapeHtml(order.driverName||'Sin asignar')}</p>
-          ${canCancel?`<div class="actions"><button type="button" class="btn danger small" data-cancel="${escapeHtml(order.id)}">Cancelar pedido</button><span class="muted">No genera reembolso automáticamente.</span></div>`:''}
+          ${canCancel?`<div class="actions"><button type="button" class="btn danger sm" data-cancel="${escapeHtml(order.id)}">Cancelar pedido</button><span class="hint">No genera reembolso automáticamente.</span></div>`:''}
         </article>`;
-      }).join(''):'<div class="panel empty">No hay pedidos que coincidan con el filtro.</div>';
+      }).join(''):'<div class="card empty">No hay pedidos que coincidan con el filtro.</div>';
+      return `<div class="notice">Los estados se sincronizan con los pedidos guardados por el sitio. Solo se puede cancelar antes de que el repartidor confirme el recojo.</div>
+        <div class="toolbar"><input id="orderSearch" type="search" value="${escapeHtml(state.orderSearch)}" placeholder="Buscar por número o cliente" aria-label="Buscar pedidos"><select id="orderFilter" aria-label="Filtrar pedidos"><option value="all" ${filter==='all'?'selected':''}>Todos los pedidos</option><option value="active" ${filter==='active'?'selected':''}>Activos</option><option value="delivered" ${filter==='delivered'?'selected':''}>Entregados</option><option value="cancelled" ${filter==='cancelled'?'selected':''}>Cancelados / rechazados</option></select></div>
+        <div class="cards">${cards}</div>`;
+    }
+    function renderRiders(){
+      const riders=new Map();
+      for(const order of ordersInRange()){
+        if(!order.driverName&&!order.driverId)continue;
+        const name=order.driverName||order.driverId;
+        const rider=riders.get(name)||{name,orders:0,delivered:0,reviews:[]};
+        rider.orders++;
+        if(order.status==='delivered')rider.delivered++;
+        if(Number.isInteger(order.review?.rating))rider.reviews.push(order.review.rating);
+        riders.set(name,rider);
+      }
+      const rows=[...riders.values()].sort((first,second)=>second.orders-first.orders);
+      return `<div class="notice">Se muestran únicamente repartidores asociados a pedidos reales durante los últimos ${state.range} días.</div>
+        ${panel('Actividad del equipo','Pedidos asignados y calificaciones registradas',rows.length?`<div style="overflow:auto"><table><thead><tr><th>Repartidor</th><th class="num">Pedidos</th><th class="num">Entregados</th><th class="num">Calificación</th></tr></thead><tbody>${rows.map((rider)=>`<tr><td><b>${escapeHtml(rider.name)}</b></td><td class="num">${number(rider.orders)}</td><td class="num">${number(rider.delivered)}</td><td class="num">${rider.reviews.length?`${(rider.reviews.reduce((sum,value)=>sum+value,0)/rider.reviews.length).toFixed(1)} ★`:'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aún no hay pedidos con repartidor asignado en este periodo.</div>')}`;
+    }
+    function renderRatings(){
+      const reviews=state.orders.filter((order)=>order.review&&Number.isInteger(order.review.rating))
+        .sort((first,second)=>Number(second.review.createdAt||0)-Number(first.review.createdAt||0));
+      const average=reviews.length?reviews.reduce((sum,order)=>sum+order.review.rating,0)/reviews.length:0;
+      return `<div class="grid g4 mb">
+        ${kpi('Calificación promedio',reviews.length?`${average.toFixed(1)} ★`:'—',`${number(reviews.length)} reseñas registradas`,'hl','⭐')}
+        ${kpi('5 estrellas',number(reviews.filter((order)=>order.review.rating===5).length),'Calificaciones reales','','🌟')}
+        ${kpi('Críticas (1–2 ★)',number(reviews.filter((order)=>order.review.rating<=2).length),'Revisa los comentarios','','⚠️')}
+        ${kpi('Sin calificar',number(state.orders.filter((order)=>order.status==='delivered'&&!order.review).length),'Entregas sin reseña registrada','dk','📝')}
+      </div>
+      ${panel('Comentarios de clientes','Reseñas asociadas a pedidos',reviews.length?reviews.map((order)=>`<div class="record"><div class="record-head"><div><b>${escapeHtml(order.review.customer||order.customer||'Cliente')}</b><p class="muted">${escapeHtml(order.id)} · ${escapeHtml(dateTime(order.review.createdAt))}</p></div><span class="stars">${'★'.repeat(order.review.rating)}<span class="muted">${'★'.repeat(5-order.review.rating)}</span></span></div><p>${escapeHtml(order.review.comment)}</p></div>`).join(''):'<div class="empty">Todavía no hay reseñas.</div>')}`;
     }
     function renderComplaints(){
-      $('#complaints').innerHTML=state.complaints.length?state.complaints.map((complaint)=>{
-        const status=complaintStatus(complaint.status);
-        const id=escapeHtml(complaint.id);
+      const complaints=state.complaints.slice().sort((first,second)=>Date.parse(second.submittedAt)-Date.parse(first.submittedAt));
+      const open=complaints.filter((complaint)=>complaintStatus(complaint.status)!=='respondido');
+      const totalAmount=complaints.reduce((sum,complaint)=>sum+(Number(complaint.amount)||0),0);
+      const cards=complaints.length?complaints.map((complaint)=>{
+        const status=complaintStatus(complaint.status),id=escapeHtml(complaint.id);
         return `<article class="record">
-          <div class="record-head"><div><h3>${id} · ${escapeHtml(complaint.kind)}</h3><p class="muted">${escapeHtml(dateTime(complaint.submittedAt))}</p></div><span class="tag ${status==='respondido'?'good':status==='en_revision'?'warn':'bad'}">${escapeHtml(status.replace('_',' '))}</span></div>
-          <p><b>${escapeHtml(complaint.consumerName)}</b> · ${escapeHtml(complaint.product)}</p>
-          <p>${escapeHtml(complaint.description)}</p>
+          <div class="record-head"><div><h3>${id} · ${escapeHtml(complaint.kind)}</h3><p class="muted">${escapeHtml(dateTime(complaint.submittedAt))}</p></div><span class="pill ${status==='respondido'?'ok':status==='en_revision'?'warn':'bad'}">${escapeHtml(status.replace('_',' '))}</span></div>
+          <p><b>${escapeHtml(complaint.consumerName)}</b> · ${escapeHtml(complaint.product)}</p><p>${escapeHtml(complaint.description)}</p>
           <details><summary>Ver datos y registrar seguimiento</summary>
             <p><b>Documento:</b> ${escapeHtml(complaint.documentType)} ${escapeHtml(complaint.documentNumber)}</p>
             <p><b>Correo:</b> ${escapeHtml(complaint.email)} · <b>Teléfono:</b> ${escapeHtml(complaint.phone)}</p>
@@ -174,35 +345,58 @@
             <p><b>Monto:</b> ${complaint.amount===null?'No indicado':money(complaint.amount)}</p>
             <p><b>Solicita:</b> ${escapeHtml(complaint.request)}</p>
             <label for="status-${id}">Estado</label>
-            <select id="status-${id}" data-complaint-status="${id}">
-              <option value="pendiente" ${status==='pendiente'?'selected':''}>Pendiente</option>
-              <option value="en_revision" ${status==='en_revision'?'selected':''}>En revisión</option>
-              <option value="respondido" ${status==='respondido'?'selected':''}>Respondido</option>
-            </select>
+            <select id="status-${id}" data-complaint-status="${id}"><option value="pendiente" ${status==='pendiente'?'selected':''}>Pendiente</option><option value="en_revision" ${status==='en_revision'?'selected':''}>En revisión</option><option value="respondido" ${status==='respondido'?'selected':''}>Respondido</option></select>
             <label for="answer-${id}">Respuesta / nota de seguimiento</label>
             <textarea id="answer-${id}" data-complaint-answer="${id}" maxlength="2000">${escapeHtml(complaint.answer||'')}</textarea>
-            <div class="actions"><label><input type="checkbox" data-complaint-sent="${id}"> Ya envié esta respuesta al correo del consumidor</label></div>
-            <div class="actions"><button type="button" class="btn small" data-save-complaint="${id}">Guardar seguimiento</button></div>
+            <div class="actions"><label class="check"><input type="checkbox" data-complaint-sent="${id}"> Ya envié esta respuesta al correo del consumidor</label></div>
+            <div class="actions"><button type="button" class="btn sm" data-save-complaint="${id}">Guardar seguimiento</button></div>
           </details>
         </article>`;
-      }).join(''):'<div class="panel empty">No hay registros del Libro de Reclamaciones.</div>';
+      }).join(''):'<div class="card empty">No hay registros del Libro de Reclamaciones.</div>';
+      return `<div class="grid g4 mb">${kpi('Total registrados',number(complaints.length),`${number(complaints.filter((item)=>item.kind==='reclamo').length)} reclamos · ${number(complaints.filter((item)=>item.kind==='queja').length)} quejas`,'hl','📕')}${kpi('Sin responder',number(open.length),'Requieren seguimiento','','⏳')}${kpi('Respondidos',number(complaints.length-open.length),'Marcados como enviados','','✅')}${kpi('Monto reclamado',money(totalAmount),'Suma registrada','dk','💸')}</div>
+        <div class="notice">Los datos identificatorios solo se muestran en este panel autenticado. Al marcar un caso como respondido, confirma que ya enviaste la respuesta por correo. El panel registra el seguimiento, pero no envía el correo.</div>
+        <div class="cards">${cards}</div>`;
     }
-    function updateStats(){
-      const start=new Date();start.setHours(0,0,0,0);
-      const today=state.orders.filter((order)=>Number(order.createdAt)>=start.getTime());
-      const active=state.orders.filter((order)=>['available','accepted','picked_up'].includes(order.status));
-      const sales=today.filter((order)=>order.status==='delivered').reduce((total,order)=>total+(Number(order.total)||0),0);
-      $('#todayCount').textContent=String(today.length);
-      $('#activeCount').textContent=String(active.length);
-      $('#todaySales').textContent=money(sales);
-      $('#openComplaints').textContent=String(state.complaints.filter((complaint)=>complaintStatus(complaint.status)!=='respondido').length);
+    function renderUsage(){
+      return `<div class="notice">No se generan cifras de navegación de demostración.</div>${panel('Métricas de uso no disponibles','La web aún no registra sesiones ni vistas de pantalla','<div class="empty">Cuando se agregue analítica de navegación con la privacidad correspondiente, aquí aparecerán sesiones, conversión y uso por sección.</div>')}`;
+    }
+    function renderForecast(){
+      const days=Array.from({length:28},(_,index)=>{const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-27+index);return {date,count:0}});
+      const map=new Map(days.map((day)=>[day.date.toDateString(),day]));
+      for(const order of state.orders){const day=new Date(order.createdAt);day.setHours(0,0,0,0);const entry=map.get(day.toDateString());if(entry)entry.count++}
+      const firstOrder=state.orders.reduce((min,order)=>Math.min(min,Number(order.createdAt)||Infinity),Infinity);
+      if(!Number.isFinite(firstOrder)||Date.now()-firstOrder<14*86_400_000){
+        return `<div class="notice">Esta sección usa pedidos reales; no se inventan pronósticos.</div>${panel('Aún no hay historial suficiente','Se requieren al menos 14 días de historial',`<div class="empty">Con más historial de pedidos, mostraremos un estimado sencillo basado en los promedios observados por día de la semana.</div>`)}`;
+      }
+      const weekdayAverages=Array.from({length:7},(_,weekday)=>{
+        const matching=days.filter((day)=>day.date.getDay()===weekday);
+        return matching.length?matching.reduce((sum,day)=>sum+day.count,0)/matching.length:0;
+      });
+      const predictions=Array.from({length:7},(_,index)=>{const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()+index+1);return {date,count:weekdayAverages[date.getDay()]||0}});
+      const max=Math.max(1,...predictions.map((day)=>day.count));
+      const bars=predictions.map((day)=>`<div class="trend-day"><b>~${number(Math.round(day.count))}</b><div class="trend-bar" style="height:${Math.max(2,day.count/max*78)}%"></div><span>${escapeHtml(day.date.toLocaleDateString('es-PE',{weekday:'short',day:'numeric'}))}</span></div>`).join('');
+      return `<div class="notice">Estimación indicativa: promedio de pedidos de las últimas cuatro semanas para cada día de la semana; no es una garantía de demanda.</div>${panel('Próximos 7 días','Promedio histórico por día de semana',`<div class="trend">${bars}</div>`)}`;
+    }
+    function render(){
+      const view=views[state.view];
+      $('#viewTitle').textContent=view.title;$('#viewSubtitle').textContent=view.subtitle();
+      $('#rangeSeg').classList.toggle('hidden',['pedidos','reclamos','uso','predicciones'].includes(state.view));
+      $('#rangeSeg').innerHTML=[7,14,30].map((range)=>`<button type="button" data-range="${range}" class="${state.range===range?'active':''}">${range} días</button>`).join('');
+      const renderers={resumen:renderSummary,pedidos:renderOrders,repartidores:renderRiders,calificaciones:renderRatings,reclamos:renderComplaints,uso:renderUsage,predicciones:renderForecast};
+      $('#view').innerHTML=renderers[state.view]();
+      renderNav();
+    }
+    function updateClock(){
+      const now=new Date();
+      $('#clock').textContent=now.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false});
+      $('#today').textContent=now.toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'});
     }
     async function loadDashboard(){
       try{
         const data=await request('/api/owner/dashboard');
         state.orders=Array.isArray(data.orders)?data.orders:[];
         state.complaints=Array.isArray(data.complaints)?data.complaints:[];
-        updateStats();renderOrders();renderComplaints();$('#loadError').textContent='';
+        $('#loadError').textContent='';render();
       }catch(error){if(!$('#dashboard').classList.contains('hidden'))$('#loadError').textContent=error.message;}
     }
     $('#loginForm').addEventListener('submit',async(event)=>{
@@ -213,28 +407,30 @@
       }catch(error){if(!$('#dashboard').classList.contains('hidden'))showLogin(error.message);else $('#loginError').textContent=error.message;}
     });
     $('#logout').addEventListener('click',async()=>{
-      try{await request('/api/owner/session',{method:'DELETE'});showLogin('');}
+      try{await request('/api/owner/session',{method:'DELETE'});state.orders=[];state.complaints=[];showLogin('');}
       catch(error){$('#loadError').textContent=error.message;}
     });
     $('#refresh').addEventListener('click',loadDashboard);
-    $('#orderSearch').addEventListener('input',renderOrders);
-    $('#orderFilter').addEventListener('change',renderOrders);
-    document.querySelectorAll('[data-tab]').forEach((button)=>button.addEventListener('click',()=>{
-      state.tab=button.dataset.tab;
-      document.querySelectorAll('[data-tab]').forEach((tab)=>tab.setAttribute('aria-selected',String(tab===button)));
-      $('#ordersSection').classList.toggle('hidden',state.tab!=='orders');
-      $('#complaintsSection').classList.toggle('hidden',state.tab!=='complaints');
-    }));
+    document.addEventListener('input',(event)=>{if(event.target.id==='orderSearch'){state.orderSearch=event.target.value;renderOrders()}});
+    document.addEventListener('change',(event)=>{
+      if(event.target.id==='orderFilter'){state.orderFilter=event.target.value;renderOrders()}
+      const range=event.target.closest('[data-range]');
+      if(range){state.range=Number(range.dataset.range);render()}
+    });
     document.addEventListener('click',async(event)=>{
+      const viewButton=event.target.closest('[data-view]');
+      if(viewButton){state.view=viewButton.dataset.view;render();$('#view').scrollTop=0;return}
+      const range=event.target.closest('[data-range]');
+      if(range){state.range=Number(range.dataset.range);render();return}
       const cancel=event.target.closest('[data-cancel]');
       if(cancel){
-        const orderId=cancel.dataset.cancel;
-        const reason=window.prompt(`Motivo para cancelar ${orderId}:`);
+        const orderId=cancel.dataset.cancel,reason=window.prompt(`Motivo para cancelar ${orderId}:`);
         if(!reason)return;
         if(!window.confirm('La cancelación no procesa reembolsos. ¿Deseas continuar?'))return;
         cancel.disabled=true;
-        try{await request(`/api/owner/orders/${encodeURIComponent(orderId)}/cancel`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})});await loadDashboard();}
-        catch(error){$('#loadError').textContent=error.message;cancel.disabled=false;}
+        try{await request(`/api/owner/orders/${encodeURIComponent(orderId)}/cancel`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})});await loadDashboard()}
+        catch(error){$('#loadError').textContent=error.message;cancel.disabled=false}
+        return;
       }
       const save=event.target.closest('[data-save-complaint]');
       if(save){
@@ -243,15 +439,20 @@
         const answer=$(`[data-complaint-answer="${CSS.escape(id)}"]`).value;
         const emailSent=$(`[data-complaint-sent="${CSS.escape(id)}"]`).checked;
         save.disabled=true;
-        try{await request(`/api/owner/complaints/${encodeURIComponent(id)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,answer,emailSent})});await loadDashboard();}
-        catch(error){$('#loadError').textContent=error.message;save.disabled=false;}
+        try{await request(`/api/owner/complaints/${encodeURIComponent(id)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,answer,emailSent})});await loadDashboard()}
+        catch(error){$('#loadError').textContent=error.message;save.disabled=false}
       }
     });
     (async()=>{
-      try{await request('/api/owner/session');showDashboard();await loadDashboard();}
-      catch(error){if(error.message!=='Sesión no iniciada.')showLogin(error.message);}
+      try{await request('/api/owner/session');showDashboard();await loadDashboard()}
+      catch(error){if(error.message!=='Sesión no iniciada.')showLogin(error.message)}
     })();
-    setInterval(()=>{if(!$('#dashboard').classList.contains('hidden'))loadDashboard();},15000);
+    updateClock();setInterval(updateClock,20_000);
+    setInterval(()=>{
+      const activeElement=document.activeElement;
+      const editing=['INPUT','SELECT','TEXTAREA'].includes(activeElement?.tagName)||$('#view details[open]');
+      if(!$('#dashboard').classList.contains('hidden')&&!editing)loadDashboard();
+    },15_000);
   </script>
 </body>
 </html>
