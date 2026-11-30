@@ -154,6 +154,7 @@ const PUBLIC_ASSETS = new Set([
   'apple-pay-demo.png',
   'google-pay-demo.png',
   'paypal-demo.png',
+  'owner-brand.png',
   'al-toque-pe-logo.png',
   'al-toque-pe-chat-logo.png',
   'al-toque-pe-emblema.png',

@@ -352,6 +352,19 @@ test('keeps owner access disabled until a strong password is configured', async 
   assert.equal(response.statusCode, 503);
 });
 
+test('uses the supplied brand image for the owner panel', async () => {
+  const [ownerHtml, serverSource, image] = await Promise.all([
+    readFile(join(process.cwd(), 'owner.html'), 'utf8'),
+    readFile(join(process.cwd(), 'server.mjs'), 'utf8'),
+    readFile(join(process.cwd(), 'owner-brand.png'))
+  ]);
+  const publicAssets = serverSource.match(/const PUBLIC_ASSETS = new Set\(\[([\s\S]*?)\n\]\);/)?.[1] || '';
+
+  assert.equal((ownerHtml.match(/src="\/owner-brand\.png"/g) || []).length, 2);
+  assert.ok(publicAssets.includes("'owner-brand.png'"));
+  assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+});
+
 test('answers owner AI questions using authenticated, privacy-minimized dashboard data', async (t) => {
   const testDataDir = await createReelsTestDirectory();
   const order = {
