@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Panel del propietario · Al Toque</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b1718;background:#fffaf1;font-synthesis:none}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    header{display:flex;align-items:center;gap:12px;padding:14px max(18px,calc((100vw - 1180px)/2));background:#2b1718;color:white}
+    header h1{font-size:19px;margin:0}
+    header p{margin:2px 0 0;color:#e4c98c;font-size:12px}
+    header .spacer{flex:1}
+    main{max-width:1180px;margin:0 auto;padding:24px 18px 56px}
+    .panel{background:#fffdf8;border:1px solid #e8ddc6;border-radius:16px;padding:20px;box-shadow:0 4px 18px #2b17180c}
+    .login{max-width:420px;margin:9vh auto}
+    h2{margin:0 0 8px;font-size:22px}
+    .muted{color:#76665d}
+    .notice{background:#fff2c9;border:1px solid #e8d49a;border-radius:10px;padding:12px;margin:14px 0;font-size:13px}
+    .error{color:#a90000;margin:10px 0;font-size:13px}
+    label{display:block;font-weight:600;font-size:13px;margin:14px 0 5px}
+    input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d9cdb8;border-radius:9px;background:#fff;color:#2b1718}
+    textarea{min-height:90px;resize:vertical}
+    .btn{border:0;border-radius:9px;padding:10px 14px;background:#a50f2d;color:white;font-weight:650}
+    .btn:hover{background:#8f0e2a}
+    .btn.secondary{background:#fff;color:#2b1718;border:1px solid #d9cdb8}
+    .btn.danger{background:#a90000}
+    .btn.small{padding:7px 10px;font-size:12px}
+    .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+    .toolbar input{flex:1;min-width:190px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+    .stat{background:#fffdf8;border:1px solid #e8ddc6;border-radius:14px;padding:16px}
+    .stat span{display:block;color:#76665d;font-size:12px}
+    .stat strong{display:block;font-size:23px;margin-top:3px}
+    .tabs{display:flex;gap:8px;margin:20px 0 14px}
+    .tabs button{border:1px solid #e8ddc6;background:white;border-radius:99px;padding:8px 14px}
+    .tabs button[aria-selected="true"]{background:#2b1718;color:white}
+    .cards{display:grid;gap:12px}
+    .record{background:#fffdf8;border:1px solid #e8ddc6;border-radius:14px;padding:16px}
+    .record-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .record h3{margin:0;font-size:16px}
+    .record p{margin:7px 0}
+    .tag{display:inline-block;background:#f3ead7;border-radius:99px;padding:4px 9px;font-size:12px;font-weight:650;white-space:nowrap}
+    .tag.good{background:#e1f2e7;color:#24643e}.tag.warn{background:#fff0c2;color:#805700}.tag.bad{background:#fbe1e1;color:#900}
+    .items{margin:8px 0;padding-left:20px}
+    details{margin-top:10px}
+    summary{cursor:pointer;color:#8f0e2a;font-weight:600}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+    .actions label{display:flex;align-items:center;gap:7px;margin:0;font-weight:400}
+    .actions input[type=checkbox]{width:auto}
+    .empty{text-align:center;padding:35px 12px;color:#76665d}
+    .hidden{display:none!important}
+    @media(max-width:720px){header{padding:12px 16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 12px 38px}.panel{padding:16px}.record-head{display:block}.record-head .tag{margin-top:8px}}
+    @media(max-width:380px){.stats{grid-template-columns:1fr 1fr}.stat{padding:12px}.stat strong{font-size:19px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>Al Toque · Panel del propietario</h1><p>Datos privados del sitio</p></div>
+    <div class="spacer"></div>
+    <button id="refresh" class="btn secondary small hidden" type="button">Actualizar</button>
+    <button id="logout" class="btn secondary small hidden" type="button">Cerrar sesión</button>
+  </header>
+  <main>
+    <section id="login" class="panel login">
+      <h2>Acceso del propietario</h2>
+      <p class="muted">Ingresa la contraseña privada configurada en Render.</p>
+      <form id="loginForm">
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" autocomplete="current-password" required maxlength="256">
+        <p id="loginError" class="error" role="alert"></p>
+        <button class="btn" type="submit">Ingresar</button>
+      </form>
+    </section>
+    <section id="dashboard" class="hidden">
+      <div id="loadError" class="error" role="alert"></div>
+      <div class="stats">
+        <div class="stat"><span>Pedidos de hoy</span><strong id="todayCount">0</strong></div>
+        <div class="stat"><span>Pedidos activos</span><strong id="activeCount">0</strong></div>
+        <div class="stat"><span>Ventas entregadas hoy</span><strong id="todaySales">S/ 0.00</strong></div>
+        <div class="stat"><span>Reclamos sin responder</span><strong id="openComplaints">0</strong></div>
+      </div>
+      <div class="notice">Las cifras se calculan con pedidos y reclamos guardados por el sitio. No incluye visitas, inventario ni costos que la web no registra. Cancelar un pedido no procesa reembolsos automáticamente.</div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="orders">Pedidos</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="complaints">Libro de reclamaciones</button>
+      </div>
+      <section id="ordersSection">
+        <div class="toolbar">
+          <input id="orderSearch" type="search" placeholder="Buscar por número o cliente" aria-label="Buscar pedidos">
+          <select id="orderFilter" aria-label="Filtrar pedidos">
+            <option value="all">Todos los pedidos</option>
+            <option value="active">Activos</option>
+            <option value="delivered">Entregados</option>
+            <option value="cancelled">Cancelados / rechazados</option>
+          </select>
+        </div>
+        <div id="orders" class="cards"></div>
+      </section>
+      <section id="complaintsSection" class="hidden">
+        <p class="muted">Los datos identificatorios solo se muestran en este panel autenticado. Al marcar un caso como respondido, confirma que ya enviaste la respuesta al consumidor por correo.</p>
+        <div id="complaints" class="cards"></div>
+      </section>
+    </section>
+  </main>
+  <script>
+    'use strict';
+    const state={orders:[],complaints:[],tab:'orders'};
+    const $=(selector)=>document.querySelector(selector);
+    const escapeHtml=(value)=>String(value??'').replace(/[&<>"']/g,(character)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
+    const money=(value)=>new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN'}).format(Number(value)||0);
+    const dateTime=(value)=>{const date=new Date(value);return Number.isNaN(date.getTime())?'Fecha no disponible':date.toLocaleString('es-PE')};
+    const complaintStatus=(status)=>status||'pendiente';
+    const statusLabels={available:'Esperando repartidor',accepted:'Aceptado por repartidor',picked_up:'En reparto',delivered:'Entregado',cancelled:'Cancelado',rejected:'Rechazado'};
+    function showLogin(message=''){
+      $('#login').classList.remove('hidden');$('#dashboard').classList.add('hidden');
+      $('#refresh').classList.add('hidden');$('#logout').classList.add('hidden');
+      $('#loginError').textContent=message;
+    }
+    function showDashboard(){
+      $('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');
+      $('#refresh').classList.remove('hidden');$('#logout').classList.remove('hidden');
+    }
+    async function request(url,options={}){
+      const response=await fetch(url,{cache:'no-store',credentials:'same-origin',...options});
+      const payload=await response.json().catch(()=>({}));
+      if(response.status===401){
+        const sessionCheck=url==='/api/owner/session'&&(!options.method||options.method==='GET');
+        if(sessionCheck)throw new Error('Sesión no iniciada.');
+        if(url==='/api/owner/session')throw new Error(payload.error||'No se pudo iniciar sesión.');
+        showLogin('Tu sesión terminó. Ingresa nuevamente.');throw new Error('Sesión finalizada.');
+      }
+      if(!response.ok)throw new Error(payload.error||`Error del servidor (${response.status}).`);
+      return payload;
+    }
+    function renderOrders(){
+      const query=$('#orderSearch').value.trim().toLocaleLowerCase('es-PE');
+      const filter=$('#orderFilter').value;
+      const orders=state.orders.filter((order)=>{
+        const status=order.status||'available';
+        const matchesFilter=filter==='all'||(filter==='active'&&['available','accepted','picked_up'].includes(status))
+          ||(filter==='delivered'&&status==='delivered')||(filter==='cancelled'&&['cancelled','rejected'].includes(status));
+        return matchesFilter&&`${order.id} ${order.customer||''}`.toLocaleLowerCase('es-PE').includes(query);
+      });
+      $('#orders').innerHTML=orders.length?orders.map((order)=>{
+        const status=order.status||'available';
+        const canCancel=['available','accepted'].includes(status);
+        const items=Array.isArray(order.items)?order.items:[];
+        return `<article class="record">
+          <div class="record-head"><div><h3>${escapeHtml(order.id)}</h3><p class="muted">${escapeHtml(dateTime(order.createdAt))} · ${escapeHtml(order.customer||'Cliente')}</p></div><span class="tag ${status==='delivered'?'good':canCancel?'warn':''}">${escapeHtml(statusLabels[status]||status)}</span></div>
+          <ul class="items">${items.map((item)=>`<li>${escapeHtml(item.quantity)} × ${escapeHtml(item.name)} · ${money(item.price)}</li>`).join('')}</ul>
+          <p><b>Total:</b> ${money(order.total)} · <b>Pago:</b> ${escapeHtml(order.paymentMethod||'No indicado')} · <b>Recojo:</b> ${escapeHtml(order.pickupPoint||'No indicado')}</p>
+          <p class="muted">Repartidor: ${escapeHtml(order.driverName||'Sin asignar')}</p>
+          ${canCancel?`<div class="actions"><button type="button" class="btn danger small" data-cancel="${escapeHtml(order.id)}">Cancelar pedido</button><span class="muted">No genera reembolso automáticamente.</span></div>`:''}
+        </article>`;
+      }).join(''):'<div class="panel empty">No hay pedidos que coincidan con el filtro.</div>';
+    }
+    function renderComplaints(){
+      $('#complaints').innerHTML=state.complaints.length?state.complaints.map((complaint)=>{
+        const status=complaintStatus(complaint.status);
+        const id=escapeHtml(complaint.id);
+        return `<article class="record">
+          <div class="record-head"><div><h3>${id} · ${escapeHtml(complaint.kind)}</h3><p class="muted">${escapeHtml(dateTime(complaint.submittedAt))}</p></div><span class="tag ${status==='respondido'?'good':status==='en_revision'?'warn':'bad'}">${escapeHtml(status.replace('_',' '))}</span></div>
+          <p><b>${escapeHtml(complaint.consumerName)}</b> · ${escapeHtml(complaint.product)}</p>
+          <p>${escapeHtml(complaint.description)}</p>
+          <details><summary>Ver datos y registrar seguimiento</summary>
+            <p><b>Documento:</b> ${escapeHtml(complaint.documentType)} ${escapeHtml(complaint.documentNumber)}</p>
+            <p><b>Correo:</b> ${escapeHtml(complaint.email)} · <b>Teléfono:</b> ${escapeHtml(complaint.phone)}</p>
+            <p><b>Domicilio:</b> ${escapeHtml(complaint.address)}</p>
+            <p><b>Monto:</b> ${complaint.amount===null?'No indicado':money(complaint.amount)}</p>
+            <p><b>Solicita:</b> ${escapeHtml(complaint.request)}</p>
+            <label for="status-${id}">Estado</label>
+            <select id="status-${id}" data-complaint-status="${id}">
+              <option value="pendiente" ${status==='pendiente'?'selected':''}>Pendiente</option>
+              <option value="en_revision" ${status==='en_revision'?'selected':''}>En revisión</option>
+              <option value="respondido" ${status==='respondido'?'selected':''}>Respondido</option>
+            </select>
+            <label for="answer-${id}">Respuesta / nota de seguimiento</label>
+            <textarea id="answer-${id}" data-complaint-answer="${id}" maxlength="2000">${escapeHtml(complaint.answer||'')}</textarea>
+            <div class="actions"><label><input type="checkbox" data-complaint-sent="${id}"> Ya envié esta respuesta al correo del consumidor</label></div>
+            <div class="actions"><button type="button" class="btn small" data-save-complaint="${id}">Guardar seguimiento</button></div>
+          </details>
+        </article>`;
+      }).join(''):'<div class="panel empty">No hay registros del Libro de Reclamaciones.</div>';
+    }
+    function updateStats(){
+      const start=new Date();start.setHours(0,0,0,0);
+      const today=state.orders.filter((order)=>Number(order.createdAt)>=start.getTime());
+      const active=state.orders.filter((order)=>['available','accepted','picked_up'].includes(order.status));
+      const sales=today.filter((order)=>order.status==='delivered').reduce((total,order)=>total+(Number(order.total)||0),0);
+      $('#todayCount').textContent=String(today.length);
+      $('#activeCount').textContent=String(active.length);
+      $('#todaySales').textContent=money(sales);
+      $('#openComplaints').textContent=String(state.complaints.filter((complaint)=>complaintStatus(complaint.status)!=='respondido').length);
+    }
+    async function loadDashboard(){
+      try{
+        const data=await request('/api/owner/dashboard');
+        state.orders=Array.isArray(data.orders)?data.orders:[];
+        state.complaints=Array.isArray(data.complaints)?data.complaints:[];
+        updateStats();renderOrders();renderComplaints();$('#loadError').textContent='';
+      }catch(error){if(!$('#dashboard').classList.contains('hidden'))$('#loadError').textContent=error.message;}
+    }
+    $('#loginForm').addEventListener('submit',async(event)=>{
+      event.preventDefault();$('#loginError').textContent='';
+      try{
+        await request('/api/owner/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#password').value})});
+        $('#password').value='';showDashboard();await loadDashboard();
+      }catch(error){if(!$('#dashboard').classList.contains('hidden'))showLogin(error.message);else $('#loginError').textContent=error.message;}
+    });
+    $('#logout').addEventListener('click',async()=>{
+      try{await request('/api/owner/session',{method:'DELETE'});showLogin('');}
+      catch(error){$('#loadError').textContent=error.message;}
+    });
+    $('#refresh').addEventListener('click',loadDashboard);
+    $('#orderSearch').addEventListener('input',renderOrders);
+    $('#orderFilter').addEventListener('change',renderOrders);
+    document.querySelectorAll('[data-tab]').forEach((button)=>button.addEventListener('click',()=>{
+      state.tab=button.dataset.tab;
+      document.querySelectorAll('[data-tab]').forEach((tab)=>tab.setAttribute('aria-selected',String(tab===button)));
+      $('#ordersSection').classList.toggle('hidden',state.tab!=='orders');
+      $('#complaintsSection').classList.toggle('hidden',state.tab!=='complaints');
+    }));
+    document.addEventListener('click',async(event)=>{
+      const cancel=event.target.closest('[data-cancel]');
+      if(cancel){
+        const orderId=cancel.dataset.cancel;
+        const reason=window.prompt(`Motivo para cancelar ${orderId}:`);
+        if(!reason)return;
+        if(!window.confirm('La cancelación no procesa reembolsos. ¿Deseas continuar?'))return;
+        cancel.disabled=true;
+        try{await request(`/api/owner/orders/${encodeURIComponent(orderId)}/cancel`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})});await loadDashboard();}
+        catch(error){$('#loadError').textContent=error.message;cancel.disabled=false;}
+      }
+      const save=event.target.closest('[data-save-complaint]');
+      if(save){
+        const id=save.dataset.saveComplaint;
+        const status=$(`[data-complaint-status="${CSS.escape(id)}"]`).value;
+        const answer=$(`[data-complaint-answer="${CSS.escape(id)}"]`).value;
+        const emailSent=$(`[data-complaint-sent="${CSS.escape(id)}"]`).checked;
+        save.disabled=true;
+        try{await request(`/api/owner/complaints/${encodeURIComponent(id)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,answer,emailSent})});await loadDashboard();}
+        catch(error){$('#loadError').textContent=error.message;save.disabled=false;}
+      }
+    });
+    (async()=>{
+      try{await request('/api/owner/session');showDashboard();await loadDashboard();}
+      catch(error){if(error.message!=='Sesión no iniciada.')showLogin(error.message);}
+    })();
+    setInterval(()=>{if(!$('#dashboard').classList.contains('hidden'))loadDashboard();},15000);
+  </script>
+</body>
+</html>

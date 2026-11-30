@@ -49,7 +49,7 @@ function createRequestTestServer(t, testDataDir, fetchImpl = fetch, serverOption
   return server;
 }
 
-function invokeRequestHandler(server, { method, pathname, headers, body }) {
+function invokeRequestHandler(server, { method, pathname, headers = {}, body = '' }) {
   return new Promise((resolve, reject) => {
     const request = {
       method,
@@ -62,13 +62,17 @@ function invokeRequestHandler(server, { method, pathname, headers, body }) {
     };
     const response = {
       headersSent: false,
+      headers: {},
+      setHeader(name, value) {
+        this.headers[name] = value;
+      },
       writeHead(statusCode, responseHeaders) {
         this.statusCode = statusCode;
-        this.headers = responseHeaders;
+        this.headers = { ...this.headers, ...responseHeaders };
         this.headersSent = true;
       },
       end(responseBody) {
-        resolve({ statusCode: this.statusCode, body: responseBody });
+        resolve({ statusCode: this.statusCode, body: responseBody, headers: this.headers });
       }
     };
     try {
@@ -237,6 +241,110 @@ test('records Libro de Reclamaciones submissions privately and validates require
     body: JSON.stringify(complaint)
   });
   assert.equal(crossOriginResponse.status, 403);
+});
+
+test('protects owner data and persists authenticated order and complaint actions', async (t) => {
+  const testDataDir = await createReelsTestDirectory();
+  const order = {
+    id: 'UPCH-OWNER-TEST',
+    customer: 'Cliente privado',
+    items: [{ name: 'Lomo saltado', quantity: 1, price: 12 }],
+    total: 13,
+    status: 'available',
+    createdAt: Date.now()
+  };
+  const complaint = {
+    id: 'AT-OWNER-TEST-12345678',
+    kind: 'reclamo',
+    consumerName: 'Ana Ejemplo',
+    documentType: 'DNI',
+    documentNumber: '12345678',
+    address: 'Av. Universitaria 123, Lima',
+    email: 'ana@example.com',
+    phone: '987654321',
+    product: 'Combo de almuerzo',
+    amount: 15.5,
+    description: 'El pedido llegó incompleto y faltaba una bebida.',
+    request: 'Solicito la devolución del monto de la bebida faltante.',
+    submittedAt: new Date().toISOString()
+  };
+  await writeFile(join(testDataDir, 'orders.json'), JSON.stringify({ orders: [order] }));
+  await writeFile(join(testDataDir, 'complaints.json'), JSON.stringify({ complaints: [complaint] }));
+  const server = createRequestTestServer(t, testDataDir, fetch, {
+    ownerAdminPassword: 'a-strong-owner-password-for-tests'
+  });
+  const baseHeaders = { host: 'localhost:4173', origin: 'http://localhost:4173' };
+  const request = (method, pathname, body = '', cookie = '') => invokeRequestHandler(server, {
+    method,
+    pathname,
+    headers: { ...baseHeaders, ...(cookie ? { cookie } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
+    body
+  });
+  const ownerPage = await request('GET', '/owner');
+  assert.equal(ownerPage.statusCode, 200);
+  assert.match(ownerPage.body.toString(), /Panel del propietario/);
+
+  const unauthorized = await request('GET', '/api/owner/dashboard');
+  assert.equal(unauthorized.statusCode, 401);
+
+  const wrongLogin = await request('POST', '/api/owner/session', JSON.stringify({ password: 'incorrect' }));
+  assert.equal(wrongLogin.statusCode, 401);
+
+  const login = await request('POST', '/api/owner/session', JSON.stringify({ password: 'a-strong-owner-password-for-tests' }));
+  assert.equal(login.statusCode, 200);
+  const setCookie = login.headers['Set-Cookie'];
+  assert.match(setCookie, /HttpOnly/);
+  assert.match(setCookie, /SameSite=Strict/);
+  assert.match(setCookie, /Path=\/api\/owner/);
+  const cookie = setCookie.split(';')[0];
+
+  const dashboardResponse = await request('GET', '/api/owner/dashboard', '', cookie);
+  assert.equal(dashboardResponse.statusCode, 200);
+  const dashboard = JSON.parse(dashboardResponse.body);
+  assert.equal(dashboard.orders[0].id, order.id);
+  assert.equal(dashboard.complaints[0].documentNumber, complaint.documentNumber);
+
+  const crossOriginUpdate = await invokeRequestHandler(server, {
+    method: 'POST',
+    pathname: `/api/owner/complaints/${complaint.id}`,
+    headers: { ...baseHeaders, origin: 'https://other.example', cookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ status: 'en_revision', answer: '' })
+  });
+  assert.equal(crossOriginUpdate.statusCode, 403);
+
+  const unsafeResponse = await request('POST', `/api/owner/complaints/${complaint.id}`, JSON.stringify({
+    status: 'respondido', answer: 'Respuesta formal enviada al consumidor.', emailSent: false
+  }), cookie);
+  assert.equal(unsafeResponse.statusCode, 400);
+
+  const complaintUpdate = await request('POST', `/api/owner/complaints/${complaint.id}`, JSON.stringify({
+    status: 'respondido', answer: 'Respuesta formal enviada al consumidor.', emailSent: true
+  }), cookie);
+  assert.equal(complaintUpdate.statusCode, 200);
+  assert.equal(JSON.parse(complaintUpdate.body).complaint.status, 'respondido');
+
+  const cancellation = await request('POST', `/api/owner/orders/${order.id}/cancel`, JSON.stringify({
+    reason: 'El pedido debe cancelarse por falta de insumos.'
+  }), cookie);
+  assert.equal(cancellation.statusCode, 200);
+  assert.equal(JSON.parse(cancellation.body).refundProcessed, false);
+
+  const persistedOrders = JSON.parse(await readFile(join(testDataDir, 'orders.json'), 'utf8'));
+  const persistedComplaints = JSON.parse(await readFile(join(testDataDir, 'complaints.json'), 'utf8'));
+  assert.equal(persistedOrders.orders[0].status, 'cancelled');
+  assert.equal(persistedComplaints.complaints[0].status, 'respondido');
+});
+
+test('keeps owner access disabled until a strong password is configured', async (t) => {
+  const testDataDir = await createReelsTestDirectory();
+  const server = createRequestTestServer(t, testDataDir, fetch, { ownerAdminPassword: '' });
+  const response = await invokeRequestHandler(server, {
+    method: 'GET',
+    pathname: '/api/owner/session',
+    headers: { host: 'localhost:4173' }
+  });
+
+  assert.equal(response.statusCode, 503);
 });
 
 async function createReelsTestDirectory() {

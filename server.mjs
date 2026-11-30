@@ -2,7 +2,7 @@ import { createServer as createHttpServer } from 'node:http';
 import { createServer as createHttpsServer } from 'node:https';
 import { readFile, mkdir, rename, stat, writeFile, open, unlink, readdir } from 'node:fs/promises';
 import { createReadStream, readFileSync } from 'node:fs';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { extname, join, basename, dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync, constants as zlibConstants } from 'node:zlib';
@@ -13,6 +13,9 @@ const APP_DIR = fileURLToPath(new URL('.', import.meta.url));
 const HTML_FILE = 'Al-toque-pe-mejorado.html';
 const AUDIOMACK_TERMS_FILE = 'audiomack-player-terms.html';
 const COIN_FILE = 'Moneda Al Toque.html';
+const OWNER_HTML_FILE = 'owner.html';
+const OWNER_SESSION_COOKIE = 'al_toque_owner';
+const OWNER_SESSION_TTL_MS = 12 * 60 * 60_000;
 const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '0.0.0.0';
 const APP_SERVER_URL = (process.env.APP_SERVER_URL || '').replace(/\/+$/, '');
@@ -120,6 +123,7 @@ const PUBLIC_ASSETS = new Set([
   HTML_FILE,
   AUDIOMACK_TERMS_FILE,
   COIN_FILE,
+  OWNER_HTML_FILE,
   'pedido-instrucciones.mp4',
   'pedido-recibido.mp4',
   'pedido-recibido-bicicleta.mp4',
@@ -238,6 +242,7 @@ const rateLimits = new Map();
 const marketingEmailRateLimits = new Map();
 const youtubeSearchRateLimits = new Map();
 const complaintRateLimits = new Map();
+const ownerLoginRateLimits = new Map();
 const deepgramRateLimits = new Map();
 const activeDeepgramStreams = new Map();
 
@@ -705,6 +710,36 @@ function rateLimit(request, limits = rateLimits, maximum = 20, windowMs = 60_000
   entries.push(now);
   limits.set(address, entries);
   return true;
+}
+
+function getOwnerSessionToken(request) {
+  const cookies = request.headers.cookie || '';
+  const cookie = cookies.split(';').map((part) => part.trim())
+    .find((part) => part.startsWith(`${OWNER_SESSION_COOKIE}=`));
+  return cookie?.slice(OWNER_SESSION_COOKIE.length + 1) || '';
+}
+
+function isValidOwnerSession(request, password, now) {
+  if (!password) return false;
+  const [expiresText, signature, extra] = getOwnerSessionToken(request).split('.');
+  const expiresAt = Number(expiresText);
+  if (extra !== undefined || !Number.isSafeInteger(expiresAt) || expiresAt <= now || !signature) return false;
+  const expected = createHmac('sha256', password).update(`owner:${expiresAt}`).digest();
+  let actual;
+  try {
+    actual = Buffer.from(signature, 'base64url');
+  } catch {
+    return false;
+  }
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
+function setOwnerSessionCookie(request, response, password, now, clear = false) {
+  const secure = request.headers['x-forwarded-proto']?.split(',')[0].trim() === 'https' || request.socket.encrypted;
+  const expiresAt = now + OWNER_SESSION_TTL_MS;
+  const signature = clear ? '' : createHmac('sha256', password).update(`owner:${expiresAt}`).digest('base64url');
+  const token = clear ? '' : `${expiresAt}.${signature}`;
+  response.setHeader('Set-Cookie', `${OWNER_SESSION_COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/api/owner; Max-Age=${clear ? 0 : OWNER_SESSION_TTL_MS / 1000}${secure ? '; Secure' : ''}`);
 }
 
 function connectDeepgramAudioStream(client, apiKey) {
@@ -1428,8 +1463,128 @@ async function addHubSpotMarketingSubscriber(email, accessToken, listId, subscri
   await hubspotRequest(`/crm/v3/lists/${encodeURIComponent(listId)}/memberships/add`, 'PUT', [contact.id]);
 }
 
-async function handleRequest(request, response, orders, riderLocations, idempotencyKeys, callSessions, orderChats, riderProfiles, persistRiderProfiles, persistOrders, notifyOrderChange, youtubeApiKey, openAIApiKey, gmailClientId, gmailClientSecret, gmailRefreshToken, gmailUser, marketingProvider, hubspotAccessToken, hubspotListId, hubspotSubscriptionId, fetchImpl, reels, persistReels, reelsVideosDir, reelsDeletePassword, videoStorage, maxVideoBytes, complaints, persistComplaints, now = Date.now) {
+async function handleRequest(request, response, orders, riderLocations, idempotencyKeys, callSessions, orderChats, riderProfiles, persistRiderProfiles, persistOrders, notifyOrderChange, youtubeApiKey, openAIApiKey, gmailClientId, gmailClientSecret, gmailRefreshToken, gmailUser, marketingProvider, hubspotAccessToken, hubspotListId, hubspotSubscriptionId, fetchImpl, reels, persistReels, reelsVideosDir, reelsDeletePassword, videoStorage, maxVideoBytes, complaints, persistComplaints, ownerAdminPassword, now = Date.now) {
   const requestUrl = new URL(request.url || '/', `http://${request.headers.host}`);
+
+  if (requestUrl.pathname === '/api/owner/session') {
+    if (!ownerAdminPassword || ownerAdminPassword.length < 20) {
+      return json(response, 503, { error: 'El acceso del propietario no está configurado correctamente en el servidor.' });
+    }
+    if (request.method === 'GET') {
+      return isValidOwnerSession(request, ownerAdminPassword, now())
+        ? json(response, 200, { authenticated: true })
+        : json(response, 401, { error: 'Inicia sesión para continuar.' });
+    }
+    if (!['POST', 'DELETE'].includes(request.method)) return json(response, 405, { error: 'Método no permitido.' });
+    if (!sameOrigin(request)) return json(response, 403, { error: 'Origen de solicitud no permitido.' });
+    if (request.method === 'DELETE') {
+      setOwnerSessionCookie(request, response, ownerAdminPassword, now(), true);
+      return json(response, 200, { authenticated: false });
+    }
+    if (!rateLimit(request, ownerLoginRateLimits, 5, 15 * 60_000)) {
+      return json(response, 429, { error: 'Demasiados intentos. Espera 15 minutos antes de volver a intentarlo.' });
+    }
+    let body;
+    try {
+      body = await readJson(request, 1_024);
+    } catch (error) {
+      return json(response, error.status || 400, { error: error.message });
+    }
+    const submittedPassword = typeof body?.password === 'string' ? body.password : '';
+    const actual = createHash('sha256').update(submittedPassword).digest();
+    const expected = createHash('sha256').update(ownerAdminPassword).digest();
+    const passwordMatches = timingSafeEqual(actual, expected);
+    if (!passwordMatches) return json(response, 401, { error: 'La contraseña no es correcta.' });
+    setOwnerSessionCookie(request, response, ownerAdminPassword, now());
+    return json(response, 200, { authenticated: true });
+  }
+
+  if (requestUrl.pathname.startsWith('/api/owner/')) {
+    if (!ownerAdminPassword || ownerAdminPassword.length < 20) {
+      return json(response, 503, { error: 'El acceso del propietario no está configurado correctamente en el servidor.' });
+    }
+    if (!isValidOwnerSession(request, ownerAdminPassword, now())) {
+      return json(response, 401, { error: 'Inicia sesión para continuar.' });
+    }
+    if (request.method === 'GET' && requestUrl.pathname === '/api/owner/dashboard') {
+      return json(response, 200, {
+        orders: [...orders.values()].sort((first, second) => (second.createdAt || 0) - (first.createdAt || 0)),
+        complaints: [...complaints.values()].sort((first, second) => Date.parse(second.submittedAt) - Date.parse(first.submittedAt))
+      });
+    }
+
+    const ownerOrderCancelMatch = requestUrl.pathname.match(/^\/api\/owner\/orders\/([A-Z0-9-]+)\/cancel$/);
+    if (request.method === 'POST' && ownerOrderCancelMatch) {
+      if (!sameOrigin(request)) return json(response, 403, { error: 'Origen de solicitud no permitido.' });
+      let body;
+      try {
+        body = await readJson(request, 2_000);
+      } catch (error) {
+        return json(response, error.status || 400, { error: error.message });
+      }
+      const order = orders.get(ownerOrderCancelMatch[1]);
+      if (!order) return json(response, 404, { error: 'No se encontró el pedido.' });
+      if (!['available', 'accepted'].includes(order.status)) {
+        return json(response, 409, { error: 'Solo se pueden cancelar pedidos antes de que el repartidor confirme el recojo.' });
+      }
+      const reason = typeof body?.reason === 'string' ? body.reason.trim() : '';
+      if (reason.length < 3 || reason.length > 300 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(reason)) {
+        return json(response, 400, { error: 'Indica un motivo de cancelación de entre 3 y 300 caracteres.' });
+      }
+      const cancelledAt = now();
+      const cancelledOrder = { ...order, status: 'cancelled', cancellationReason: reason, cancelledAt, updatedAt: cancelledAt };
+      orders.set(order.id, cancelledOrder);
+      try {
+        await persistOrders();
+      } catch (error) {
+        orders.set(order.id, order);
+        console.error('No se pudo guardar la cancelación del pedido:', error.message);
+        return json(response, 500, { error: 'No se pudo guardar la cancelación. Inténtalo nuevamente.' });
+      }
+      notifyOrderChange('order.updated', cancelledOrder);
+      return json(response, 200, { order: cancelledOrder, refundProcessed: false });
+    }
+
+    const ownerComplaintMatch = requestUrl.pathname.match(/^\/api\/owner\/complaints\/([A-Z0-9-]+)$/);
+    if (request.method === 'POST' && ownerComplaintMatch) {
+      if (!sameOrigin(request)) return json(response, 403, { error: 'Origen de solicitud no permitido.' });
+      let body;
+      try {
+        body = await readJson(request, 4_000);
+      } catch (error) {
+        return json(response, error.status || 400, { error: error.message });
+      }
+      const complaint = complaints.get(ownerComplaintMatch[1]);
+      if (!complaint) return json(response, 404, { error: 'No se encontró el registro del Libro de Reclamaciones.' });
+      const status = body?.status;
+      const answer = typeof body?.answer === 'string' ? body.answer.trim() : '';
+      if (!['pendiente', 'en_revision', 'respondido'].includes(status) || answer.length > 2_000
+        || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(answer)) {
+        return json(response, 400, { error: 'El seguimiento del reclamo no es válido.' });
+      }
+      if (status === 'respondido' && (answer.length < 10 || body.emailSent !== true)) {
+        return json(response, 400, { error: 'Confirma que enviaste por correo una respuesta de al menos 10 caracteres.' });
+      }
+      const previousComplaint = complaint;
+      const updatedComplaint = {
+        ...complaint,
+        status,
+        answer,
+        updatedAt: new Date(now()).toISOString(),
+        ...(status === 'respondido' ? { responseRecordedAt: new Date(now()).toISOString() } : {})
+      };
+      complaints.set(complaint.id, updatedComplaint);
+      try {
+        await persistComplaints();
+      } catch (error) {
+        complaints.set(complaint.id, previousComplaint);
+        console.error('No se pudo guardar el seguimiento del Libro de Reclamaciones:', error.message);
+        return json(response, 500, { error: 'No se pudo guardar el seguimiento. Inténtalo nuevamente.' });
+      }
+      return json(response, 200, { complaint: updatedComplaint });
+    }
+    return json(response, 404, { error: 'No se encontró la ruta administrativa solicitada.' });
+  }
 
   if (requestUrl.pathname === '/api/reels' || requestUrl.pathname.startsWith('/api/reels/')) {
     await handleReelsRequest(request, response, requestUrl, reels, persistReels, reelsVideosDir, reelsDeletePassword, videoStorage, maxVideoBytes);
@@ -2454,7 +2609,11 @@ async function handleRequest(request, response, orders, riderLocations, idempote
 
     let assetName;
     try {
-      assetName = decodeURIComponent(requestUrl.pathname === '/' ? HTML_FILE : requestUrl.pathname.slice(1));
+      assetName = decodeURIComponent(requestUrl.pathname === '/'
+        ? HTML_FILE
+        : requestUrl.pathname === '/owner'
+          ? OWNER_HTML_FILE
+          : requestUrl.pathname.slice(1));
     } catch {
       return json(response, 400, { error: 'Ruta no válida.' });
     }
@@ -2520,7 +2679,7 @@ async function handleRequest(request, response, orders, riderLocations, idempote
         return;
       }
       const content = await readFile(filePath);
-      if (assetName === HTML_FILE || assetName === AUDIOMACK_TERMS_FILE || assetName === COIN_FILE) {
+      if (assetName === HTML_FILE || assetName === AUDIOMACK_TERMS_FILE || assetName === COIN_FILE || assetName === OWNER_HTML_FILE) {
         return sendHtml(request, response, content, {
           allowSameOriginFrame: assetName === COIN_FILE,
           cacheKey: `html:${assetName}`
@@ -2555,6 +2714,7 @@ export function createAlToqueServer({
   complaintsFile = join(dirname(ordersFile), 'complaints.json'),
   reelsVideosDir = REELS_VIDEOS_DIR,
   reelsDeletePassword = REELS_DELETE_PASSWORD,
+  ownerAdminPassword = process.env.OWNER_ADMIN_PASSWORD || '',
   youtubeApiKey = YOUTUBE_API_KEY,
   deepgramApiKey = DEEPGRAM_API_KEY,
   openAIApiKey = process.env.OPENAI_API_KEY,
@@ -2801,6 +2961,7 @@ export function createAlToqueServer({
       supabaseStore?.maxVideoBytes || MAX_REELS_VIDEO_BYTES,
       complaints,
       persistComplaints,
+      ownerAdminPassword,
       now
     )).catch((error) => {
       console.error('Error inesperado en el servidor Al Toque:', error.message);

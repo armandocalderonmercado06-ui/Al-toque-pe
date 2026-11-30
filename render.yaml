@@ -23,6 +23,8 @@ services:
         sync: false
       - key: REELS_DELETE_PASSWORD
         sync: false
+      - key: OWNER_ADMIN_PASSWORD
+        sync: false
       - key: GMAIL_CLIENT_ID
         sync: false
       - key: GMAIL_CLIENT_SECRET
