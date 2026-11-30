@@ -286,6 +286,8 @@ test('protects owner data and persists authenticated order and complaint actions
   assert.match(ownerHtml, /Dark Kitchen · Dueño/);
   assert.match(ownerHtml, /class="side"/);
   assert.match(ownerHtml, /aria-label="Navegación del panel"/);
+  assert.match(ownerHtml, /id="assistantToggle"/);
+  assert.match(ownerHtml, /id="assistantForm"/);
 
   const unauthorized = await request('GET', '/api/owner/dashboard');
   assert.equal(unauthorized.statusCode, 401);
@@ -348,6 +350,102 @@ test('keeps owner access disabled until a strong password is configured', async 
   });
 
   assert.equal(response.statusCode, 503);
+});
+
+test('answers owner AI questions using authenticated, privacy-minimized dashboard data', async (t) => {
+  const testDataDir = await createReelsTestDirectory();
+  const order = {
+    id: 'AT-OWNER-AI-12345678',
+    customer: 'Sensitive Customer Name',
+    items: [{ name: 'Lomo saltado', quantity: 2, price: 12 }],
+    total: 25,
+    status: 'delivered',
+    driverId: 'private-rider-id',
+    driverName: 'Sensitive Rider Name',
+    createdAt: Date.now() - 2 * 86_400_000,
+    review: { rating: 5, comment: 'Private review text' }
+  };
+  const complaint = {
+    id: 'AT-OWNER-AI-CLAIM-1234',
+    kind: 'reclamo',
+    consumerName: 'Sensitive Complaint Name',
+    documentNumber: '87654321',
+    address: 'Private Street 123',
+    email: 'private@example.com',
+    phone: '999888777',
+    description: 'Private complaint description',
+    status: 'pendiente',
+    submittedAt: new Date().toISOString()
+  };
+  await writeFile(join(testDataDir, 'orders.json'), JSON.stringify({ orders: [order] }));
+  await writeFile(join(testDataDir, 'complaints.json'), JSON.stringify({ complaints: [complaint] }));
+  let upstreamRequest;
+  const fetchImpl = async (url, options) => {
+    assert.equal(url, 'https://api.openai.com/v1/responses');
+    assert.equal(options.headers.Authorization, 'Bearer test-openai-key');
+    upstreamRequest = JSON.parse(options.body);
+    return new Response(JSON.stringify({ output_text: 'Ingresaron S/ 25.00 en el pedido entregado.' }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' }
+    });
+  };
+  const ownerPassword = 'a-strong-owner-password-for-tests';
+  const server = createRequestTestServer(t, testDataDir, fetchImpl, {
+    ownerAdminPassword: ownerPassword,
+    openAIApiKey: 'test-openai-key'
+  });
+  const headers = { host: 'localhost:4173', origin: 'http://localhost:4173' };
+
+  const unauthorized = await invokeRequestHandler(server, {
+    method: 'POST',
+    pathname: '/api/owner/assistant',
+    headers: { ...headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ question: '¿Cuánto ingresó?' })
+  });
+  assert.equal(unauthorized.statusCode, 401);
+  assert.equal(upstreamRequest, undefined);
+
+  const login = await invokeRequestHandler(server, {
+    method: 'POST',
+    pathname: '/api/owner/session',
+    headers: { ...headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ password: ownerPassword })
+  });
+  const cookie = login.headers['Set-Cookie'].split(';')[0];
+  const crossOrigin = await invokeRequestHandler(server, {
+    method: 'POST',
+    pathname: '/api/owner/assistant',
+    headers: { ...headers, origin: 'https://other.example', cookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ question: '¿Cuánto ingresó?' })
+  });
+  assert.equal(crossOrigin.statusCode, 403);
+
+  const response = await invokeRequestHandler(server, {
+    method: 'POST',
+    pathname: '/api/owner/assistant',
+    headers: { ...headers, cookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ question: '¿Cuánto ingresó?', range: 7 })
+  });
+  assert.equal(response.statusCode, 200);
+  assert.equal(JSON.parse(response.body).reply, 'Ingresaron S/ 25.00 en el pedido entregado.');
+  assert.equal(upstreamRequest.store, false);
+  const upstreamContext = upstreamRequest.input[1].content;
+  assert.match(upstreamContext, /"periodDays":7/);
+  assert.match(upstreamContext, /"deliveredRevenue":25/);
+  assert.match(upstreamContext, /"rider":"Repartidor 1"/);
+  for (const privateValue of [
+    order.customer,
+    order.driverName,
+    order.review.comment,
+    complaint.consumerName,
+    complaint.documentNumber,
+    complaint.address,
+    complaint.email,
+    complaint.phone,
+    complaint.description
+  ]) {
+    assert.equal(upstreamContext.includes(privateValue), false, `${privateValue} must not be sent to OpenAI`);
+  }
 });
 
 async function createReelsTestDirectory() {

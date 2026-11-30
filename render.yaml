@@ -25,6 +25,8 @@ services:
         sync: false
       - key: OWNER_ADMIN_PASSWORD
         sync: false
+      - key: OPENAI_API_KEY
+        sync: false
       - key: GMAIL_CLIENT_ID
         sync: false
       - key: GMAIL_CLIENT_SECRET

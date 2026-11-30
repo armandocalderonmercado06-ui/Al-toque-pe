@@ -92,7 +92,9 @@ Configura estas variables en el servidor:
   como variable secreta del servidor. La sesión usa una cookie `HttpOnly`,
   `SameSite=Strict` y vence a las 12 horas. El panel muestra pedidos y reclamos
   reales; guardar un reclamo como respondido requiere confirmar que la respuesta
-  ya se envió por correo. Las cancelaciones no procesan reembolsos.
+  ya se envió por correo. Las cancelaciones no procesan reembolsos. El asistente
+  IA requiere `OPENAI_API_KEY` y consulta solo resúmenes agregados del panel;
+  no envía datos identificatorios de clientes a OpenAI.
 - `REELS_DELETE_PASSWORD`: contraseña privada para habilitar la eliminación
   de Reels.
 - `HUBSPOT_ACCESS_TOKEN`: token privado para la integración con HubSpot.
@@ -112,7 +114,7 @@ límite del bucket gratuito definido en `supabase/schema.sql`.
 `render.yaml` configura un servicio web Free sin disco persistente y usa
 Supabase para conservar pedidos y Reels. Al crear el Blueprint, Render pedirá
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `REELS_DELETE_PASSWORD`,
-`OWNER_ADMIN_PASSWORD`,
+`OWNER_ADMIN_PASSWORD`, `OPENAI_API_KEY`,
 `HUBSPOT_ACCESS_TOKEN` y `HUBSPOT_SUBSCRIPTION_ID`; ingresa los valores
 directamente en Render. No los compartas por chat ni los guardes en Git.
 

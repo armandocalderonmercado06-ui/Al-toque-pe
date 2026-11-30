@@ -122,6 +122,23 @@
     .login-brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}
     .login-card input{width:100%}
     .login-card .btn{margin-top:12px}
+    .assistant-toggle{position:fixed;right:22px;bottom:22px;z-index:20;border:0;border-radius:99px;background:var(--brand);color:#fff;padding:13px 20px;font-weight:600;box-shadow:0 8px 24px #a50f2d55}
+    .assistant-panel{position:fixed;right:0;top:0;bottom:0;z-index:30;width:min(400px,100vw);display:flex;flex-direction:column;background:var(--card);border-left:1px solid var(--line);box-shadow:-10px 0 30px #2b17181a}
+    .assistant-head{display:flex;align-items:center;gap:10px;background:var(--dark);color:#fff;padding:14px 16px}
+    .assistant-avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--gold2);color:var(--dark);font-size:18px}
+    .assistant-head b{display:block;font-family:var(--title)}
+    .assistant-head small{color:var(--tan)}
+    .assistant-head button{margin-left:auto;border:0;background:none;color:#fff;font-size:22px}
+    .assistant-messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+    .assistant-message{max-width:90%;padding:10px 13px;border-radius:18px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+    .assistant-message.ai{align-self:flex-start;border-bottom-left-radius:4px;background:var(--cream)}
+    .assistant-message.user{align-self:flex-end;border-bottom-right-radius:4px;background:var(--dark);color:#fff}
+    .assistant-prompts{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+    .assistant-prompts button{border:1px solid var(--line);border-radius:99px;background:#fff;padding:5px 11px;font-size:12px}
+    .assistant-prompts button:hover{background:var(--cream);border-color:var(--tan)}
+    .assistant-form{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+    .assistant-form input{flex:1;min-width:0}
+    @media(max-width:620px){.assistant-toggle{right:12px;bottom:12px}.assistant-panel{top:auto;height:min(78vh,650px);border:1px solid var(--line);border-radius:18px 18px 0 0}.assistant-form{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
     @media(max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g21{grid-template-columns:1fr 1fr}.content{padding:20px}}
     @media(max-width:850px){.app{grid-template-columns:76px minmax(0,1fr)}.side{padding:14px 9px}.logo{justify-content:center;padding:3px 0 15px}.logo-copy,.nav .label{display:none}.nav{justify-content:center;padding:11px 6px}.nav .ico{font-size:18px}.badge{position:absolute;margin:0 0 28px 30px;padding:0 5px;min-width:17px}.sidefoot{text-align:center;padding:10px 4px;font-size:10px}.sidefoot .foot-name{display:none}}
     @media(max-width:620px){.app{height:auto;min-height:100vh;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.side{position:sticky;top:0;z-index:5;flex-direction:row;align-items:center;padding:8px 10px;overflow:visible}.logo{padding:0 5px}.logo-mark{width:34px;height:34px}.logo-copy{display:block}.logo b{font-size:14px}.logo span{font-size:9px}.side nav{display:flex;flex:1;overflow-x:auto;gap:2px}.nav{width:auto;min-width:42px;padding:9px}.nav .label{display:none}.badge{position:static;margin-left:-9px;margin-top:-22px}.side .spacer,.sidefoot{display:none}.main{height:auto;min-height:calc(100vh - 54px)}.top{padding:12px 14px;gap:8px;flex-wrap:wrap}.top h1{font-size:19px}.top .grow{display:none}.range-seg{order:3;width:100%;justify-content:center}.top-actions{margin-left:auto;display:flex;gap:6px}.content{padding:15px 12px 34px}.g4,.g3,.g2,.g21{grid-template-columns:1fr}.kpi .value{font-size:24px}.toolbar{align-items:stretch}.toolbar input{min-width:100%}.record-head{display:block}.record-head .pill{margin-top:7px}.hbar{grid-template-columns:minmax(90px,130px) minmax(45px,1fr) 54px;gap:7px}.top .chip{padding:6px 9px}.top-actions .btn{padding:7px 9px}.trend{gap:4px}}
@@ -171,9 +188,30 @@
       </main>
     </section>
   </div>
+  <button id="assistantToggle" class="assistant-toggle hidden" type="button" aria-controls="assistantPanel" aria-expanded="false">🤖 Asistente Al Toque IA</button>
+  <aside id="assistantPanel" class="assistant-panel hidden" aria-label="Asistente IA">
+    <header class="assistant-head">
+      <div class="assistant-avatar" aria-hidden="true">🤖</div>
+      <div><b>Asistente Al Toque IA</b><small>Analiza tus datos reales</small></div>
+      <button id="assistantClose" type="button" aria-label="Cerrar asistente">×</button>
+    </header>
+    <div id="assistantMessages" class="assistant-messages" aria-live="polite"></div>
+    <div class="assistant-prompts" aria-label="Preguntas sugeridas">
+      <button type="button" data-assistant-question="¿Qué debería priorizar hoy?">¿Qué hago hoy?</button>
+      <button type="button" data-assistant-question="¿Cuánto ingresó el negocio?">¿Cuánto ingresó?</button>
+      <button type="button" data-assistant-question="¿Cómo van los repartidores?">¿Cómo van los repartidores?</button>
+      <button type="button" data-assistant-question="¿Cuántas reseñas de 5 estrellas tengo?">¿Cuántas 5 estrellas?</button>
+      <button type="button" data-assistant-question="¿Cómo van los reclamos pendientes?">¿Qué reclamos urgen?</button>
+      <button type="button" data-assistant-question="¿Cuántos pedidos podríamos recibir mañana según el historial?">¿Pedidos para mañana?</button>
+    </div>
+    <form id="assistantForm" class="assistant-form">
+      <input id="assistantInput" type="text" maxlength="1500" placeholder="Pregúntame sobre ventas, repartidores o reclamos…" autocomplete="off" aria-label="Pregunta al asistente" required>
+      <button id="assistantSend" class="btn" type="submit">Enviar</button>
+    </form>
+  </aside>
   <script>
     'use strict';
-    const state={orders:[],complaints:[],view:'resumen',range:30,orderSearch:'',orderFilter:'all'};
+    const state={orders:[],complaints:[],view:'resumen',range:30,orderSearch:'',orderFilter:'all',assistantHistory:[],assistantBusy:false};
     const $=(selector)=>document.querySelector(selector);
     const escapeHtml=(value)=>String(value??'').replace(/[&<>"']/g,(character)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
     const money=(value)=>new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0);
@@ -191,12 +229,69 @@
       uso:{title:'Uso de la app',subtitle:()=>'Disponibilidad de métricas de navegación',icon:'📱'},
       predicciones:{title:'Predicciones',subtitle:()=>'Estimación basada solo en pedidos históricos',icon:'🔮'}
     };
+    function appendAssistantMessage(sender,text){
+      const message=document.createElement('div');
+      message.className=`assistant-message ${sender}`;
+      message.textContent=text;
+      $('#assistantMessages').appendChild(message);
+      $('#assistantMessages').scrollTop=$('#assistantMessages').scrollHeight;
+    }
+    function resetAssistant(){
+      state.assistantHistory=[];
+      $('#assistantMessages').replaceChildren();
+      appendAssistantMessage('ai','¡Hola! 👋 Soy tu asistente. Reviso los datos reales de pedidos, repartidores, reseñas y reclamos para ayudarte. ¿Qué necesitas saber?');
+    }
+    function hideAssistant(){
+      $('#assistantPanel').classList.add('hidden');
+      $('#assistantToggle').classList.add('hidden');
+      $('#assistantToggle').setAttribute('aria-expanded','false');
+    }
     function showLogin(message=''){
       $('#login').classList.remove('hidden');$('#dashboard').classList.add('hidden');
       $('#loginError').textContent=message;
+      hideAssistant();resetAssistant();
     }
     function showDashboard(){
       $('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');
+      $('#assistantToggle').classList.remove('hidden');
+      resetAssistant();
+    }
+    function setAssistantOpen(open){
+      $('#assistantPanel').classList.toggle('hidden',!open);
+      $('#assistantToggle').classList.toggle('hidden',open);
+      $('#assistantToggle').setAttribute('aria-expanded',String(open));
+      if(open)$('#assistantInput').focus();
+    }
+    async function askOwnerAssistant(question){
+      if(state.assistantBusy)return;
+      state.assistantBusy=true;
+      const userMessage={sender:'user',text:question};
+      state.assistantHistory.push(userMessage);
+      appendAssistantMessage('user',question);
+      const sendButton=$('#assistantSend');
+      const input=$('#assistantInput');
+      sendButton.disabled=true;input.disabled=true;
+      const pending=document.createElement('div');
+      pending.className='assistant-message ai';
+      pending.textContent='Estoy revisando los datos…';
+      $('#assistantMessages').appendChild(pending);
+      $('#assistantMessages').scrollTop=$('#assistantMessages').scrollHeight;
+      try{
+        const data=await request('/api/owner/assistant',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({question,history:state.assistantHistory.slice(0,-1).slice(-8),range:state.range})
+        });
+        pending.remove();
+        state.assistantHistory.push({sender:'assistant',text:data.reply});
+        state.assistantHistory=state.assistantHistory.slice(-8);
+        appendAssistantMessage('ai',data.reply);
+      }catch(error){
+        pending.remove();
+        if(!$('#dashboard').classList.contains('hidden'))appendAssistantMessage('ai',`No pude responder: ${error.message}`);
+      }finally{
+        state.assistantBusy=false;sendButton.disabled=false;input.disabled=false;
+      }
     }
     async function request(url,options={}){
       const response=await fetch(url,{cache:'no-store',credentials:'same-origin',...options});
@@ -407,10 +502,26 @@
       }catch(error){if(!$('#dashboard').classList.contains('hidden'))showLogin(error.message);else $('#loginError').textContent=error.message;}
     });
     $('#logout').addEventListener('click',async()=>{
-      try{await request('/api/owner/session',{method:'DELETE'});state.orders=[];state.complaints=[];showLogin('');}
+      try{      await request('/api/owner/session',{method:'DELETE'});state.orders=[];state.complaints=[];showLogin('');}
       catch(error){$('#loadError').textContent=error.message;}
     });
     $('#refresh').addEventListener('click',loadDashboard);
+    $('#assistantToggle').addEventListener('click',()=>setAssistantOpen(true));
+    $('#assistantClose').addEventListener('click',()=>setAssistantOpen(false));
+    $('#assistantForm').addEventListener('submit',(event)=>{
+      event.preventDefault();
+      const input=$('#assistantInput'),question=input.value.trim();
+      if(!question)return;
+      input.value='';
+      askOwnerAssistant(question);
+    });
+    $('#assistantPanel').addEventListener('click',(event)=>{
+      const prompt=event.target.closest('[data-assistant-question]');
+      if(prompt)askOwnerAssistant(prompt.dataset.assistantQuestion);
+    });
+    document.addEventListener('keydown',(event)=>{
+      if(event.key==='Escape'&&!$('#assistantPanel').classList.contains('hidden'))setAssistantOpen(false);
+    });
     document.addEventListener('input',(event)=>{if(event.target.id==='orderSearch'){state.orderSearch=event.target.value;renderOrders()}});
     document.addEventListener('change',(event)=>{
       if(event.target.id==='orderFilter'){state.orderFilter=event.target.value;renderOrders()}
