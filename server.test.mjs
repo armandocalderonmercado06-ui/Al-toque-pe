@@ -481,6 +481,18 @@ test('serves the Reel watermark image as a public PNG asset', async (t) => {
   assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
 });
 
+test('opens the supplied mobile PartyKub game from the home logo', async () => {
+  const html = await readFile(join(process.cwd(), 'Al-toque-pe-mejorado.html'), 'utf8');
+
+  assert.match(html, /aria-label="Abrir juego PartyKub"/);
+  assert.match(html, /onClick=\{\(\) => setIsPartyKubOpen\(true\)\}/);
+  assert.match(html, /src="https:\/\/parykub\.onrender\.com\/movil\.html"/);
+  assert.match(html, /allow="accelerometer; gyroscope; autoplay; clipboard-write; fullscreen; screen-wake-lock"/);
+  assert.match(html, /aria-label="Cerrar juego PartyKub"/);
+  assert.match(html, /\.partykub-game-overlay\s*\{\s*position:\s*fixed;\s*z-index:\s*10000;\s*inset:\s*0;/);
+  assert.match(html, /\.partykub-game-frame\s*\{[^}]*height:\s*100dvh;/s);
+});
+
 test('serves the PartyKub logo and includes its launcher on the home screen', async (t) => {
   const testDataDir = await createReelsTestDirectory();
   const server = await createReelsTestServer(t, testDataDir);
@@ -494,7 +506,8 @@ test('serves the PartyKub logo and includes its launcher on the home screen', as
   assert.equal(imageResponse.headers.get('content-type'), 'image/png');
   assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   assert.equal(pageResponse.status, 200);
-  assert.match(html, /aria-label="PartyKub, juego próximamente"/);
+  assert.match(html, /aria-label="Abrir juego PartyKub"/);
+  assert.match(html, /src="https:\/\/parykub\.onrender\.com\/movil\.html"/);
   assert.match(html, /<img src="\/partykub-logo\.png" alt="" aria-hidden="true" \/>/);
   assert.match(html, /\.partykub-launcher\s*\{\s*display:\s*grid;\s*width:\s*52px;\s*height:\s*52px;/);
 });
